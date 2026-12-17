@@ -1,0 +1,14 @@
+{
+ "id": "esmaal/ntl-04-flash-specialist",
+ "title": "NTL-04 Flash Specialist",
+ "code_file": "flash_specialist.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": ["crtproduction/name-that-llm-open-pool", "c0nn1e/ntl-gemini-37-38-flash-matched-pairs"],
+ "competition_sources": ["name-that-llm"],
+ "kernel_sources": [],
+ "model_sources": []
+}

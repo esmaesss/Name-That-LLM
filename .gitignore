@@ -1,0 +1,10 @@
+# Generated data and logs stay local / on Kaggle Datasets, never in git.
+gen/data/
+gen/logs/
+*.npz
+*.parquet
+__pycache__/
+# Secrets live in ~/.kaggle and ~/.config/ntl, outside this repo; belt and braces:
+*key*
+*.token
+kaggle.json

@@ -1,0 +1,10 @@
+{
+  "ownerSlug": "esmaal",
+  "title": "NTL Family Specialists",
+  "slug": "ntl-family-specialists",
+  "subtitle": "Within-family author classifiers for Name That LLM",
+  "isPrivate": true,
+  "description": "# Model Summary\nWithin-family classifiers for the Kaggle *Name That LLM* competition (e.g. Gemini 3.6 / 3.7 / 3.8 Flash). Each instance refines the main stack's decision only inside one model family.\n\n# Data Overview\nTrained on external real-API passages (public Kaggle pools, matched-pair sets, free AI Studio generations); official train passages are used only for evaluation.\n\n# Evaluation Results\nBalanced accuracy on the untouched official train rows of each family, with prompt-level bootstrap CIs.",
+  "publishTime": "",
+  "provenanceSources": ""
+}

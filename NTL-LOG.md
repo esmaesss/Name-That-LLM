@@ -20,3 +20,20 @@ Budget 0 TL · Kaggle account `esmaal` · deadline 2027-01-14 (entry 2027-01-06)
 
 ## Public pools found (all allowed)
 crtproduction/name-that-llm-open-pool (478k, weighted) · prvsiyan/prvsiyans-extended-name-that-llm-dataset · c0nn1e/ntl-gemini-37-38-flash-matched-pairs · markbarney/ntl-matched-passages-five-models-1k · seyitkaangunes/ntl-extra-api-passages · willrice/name-that-llm-openrouter-harvest · enaimaan/ntl-openai-generated-responses · zbigniewkirchner/ntl-extra-gpt-passages · lucasboesen/ntl-free-proxy-generations · olegzholobov/name-that-llm-response-corpus · zeminglii/ntl-own-exact-route-generations · dhananjayk2609/ntl-panel-gap-passages-kaggle-benchmarks · prvsiyan/ntl-public-in-style-pool-v1 · darragh1walsh/ntl-kaggle-ai-gen-run-1
+
+## 2026-12-17 (evening) — free generation + research
+- AI Studio free tier: 3.6-flash served as 3.6 ✅; 3.7-flash is routed to 3.8 (label from `modelVersion`); 3.1-pro has no free quota.
+  Daily quota ≈ 3–5 answers per model (timeouts count too) → free generation = small, daily top-up only. `gen/gen_gemini.py`, one process per model.
+- Public 3.7 data: c0nn1e matched pairs = 4,377 real 3.7 + 4,371 real 3.8 (pre-routing, Vertex AI).
+- Kaggle Model created via API: `esmaal/ntl-family-specialists` (id 805458).
+
+### Forum takeaways
+- Top-10 reachable without paid data (Keanan, #749447).
+- Likelihood under open-weight label models (GLM, Kimi) = strongest new evidence: AUC 0.85–0.90, +0.026 LB (#767293).
+- Early/mid layers carry style better than the last layer: 0.39 vs 0.31 (#750462); readers pool 25/40/55/70/85% depth.
+- Test-time grouping: gain depends on answers-per-test-prompt (unknown); centring hurt on LB; cavity estimates are safer (#750213).
+- Junk filtering of the pool: +0.027 (#753779). Pool-trained models: balance to equal mass (+0.02).
+
+### Running experiments
+- NTL-04 Flash specialist (CPU, TF-IDF, external-only training → tested on 450 official Flash rows).
+- NTL-05 **open-weight sibling proxy likelihood** (new idea): Gemma-4-12B base + it scoring of all train passages, Binoculars contrasts; does it recognise Gemini? Next: gpt-oss → GPT, Qwen3.8-27B → qwen3.8-max.

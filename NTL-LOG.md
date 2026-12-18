@@ -83,3 +83,19 @@ Pool rows ranked by p(own label) under a TF-IDF model trained on the other folds
 | 50% | 0.4275 | 0.4263 |
 | 30% | 0.3886 | 0.3912 |
 → Filtering by TF-IDF fidelity = random selection; amount of data dominates. NTL-09 (same A/B with a Qwen3-4B LoRA reader, 2×T4) running to confirm with a strong reader.
+
+### User's signature/style idea + math views (2026-12-18, CPU, pool-only training, honest on 2,699 official rows)
+Openings are real per-model signatures ("Behold the" ×5.7 opus-4-8, "Picture a" opus-5, "At dawn," gpt-5.6, "High above" gemini-3.6).
+| view (alone, chance 0.056) | BA |
+|---|---|
+| V0 TF-IDF | 0.473 |
+| V3 skeleton (function words + punctuation) | 0.378 |
+| V2 rhythm/richness (27 stats) | 0.270 (XGBoost 0.279, RF 0.276, LGBM 0.264) |
+| V5 per-model SVD subspace residual | 0.205 |
+| V1 openings/closings | 0.184 |
+| V4 zlib with per-model dictionary | 0.162 |
+| V6 Burrows' Delta | 0.117 |
+- Per-model gating (18 × 4 weights chosen on 4 folds): no gain for any view; per-class choices overfit.
+- One global weight: TF-IDF + rhythm via XGBoost 0.473 → 0.494 (+0.021, CI +0.011..+0.031, λ=0.3 in 5/5); LR +0.013, LGBM +0.018, RF +0.010.
+- On the strong 7-reader stack (0.666): rhythm adds nothing (best LGBM +0.003, CI −0.005..+0.011). LLM readers already see rhythm.
+Lesson: surface-style views are all functions of the same characters; they help a weak model but not LLM readers. Finer selective control needs more labelled rows, otherwise it overfits.

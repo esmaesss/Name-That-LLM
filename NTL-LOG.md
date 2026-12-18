@@ -9,6 +9,7 @@ Budget 0 TL · Kaggle account `esmaal` · deadline 2027-01-14 (entry 2027-01-06)
 | 2026-12-17 | 60020029 | esmaal/ntl-02-baseline-744 v1 | public 0.744 stack replay (Areeb Ali V-latest) | **0.738** |
 | 2026-12-18 | 60062826 | esmaal/ntl-07-flash-submit v2 | stack + Gemini Flash agent (NTL-06), in-family correction λ=0.5 | pending |
 | 2026-12-18 | 60062883 | esmaal/ntl-07-flash-submit v3 | same, λ=0.25 | pending |
+| 2026-12-18 | 60067403 | esmaal/ntl-08-flash-on-754 v1 | public 0.754 stack (r27 Qwen3.8-27B NF4 reader, w 2.2) + Flash agent λ=0.5 | pending |
 
 ## 2026-12-17 — findings
 - LB: #1 0.842, #10 0.816, #50 0.775, #200–#1000 = 0.744 (public-notebook tie), 10,087 teams.
@@ -53,3 +54,10 @@ crtproduction/name-that-llm-open-pool (478k, weighted) · prvsiyan/prvsiyans-ext
 - NTL-07: stack + agent cell after ATLAS; final label lifted to the top of the stack split so later stages are respected; guard ≤35% Flash rows changed; mock-tested locally.
 - Local DeBERTa-v3-small Gemini agent: folds 0–1 at 0.51 / 0.50 (weak).
 - Design page (artifact): https://claude.ai/artifact/XzRnsGxJha6V8sA6FjL6AU
+
+### Leaderboard research (2026-12-18)
+- Public best 0.754 (kozykappa V1): +0.01 came from ONE stronger reader (Qwen3.8-27B NF4 LoRA "r27", weight 2.2). Big jumps = new strong evidence, not weight tuning.
+- Public LB noise: SD ≈ 0.010–0.012 per submission; ≥0.0075 difference needed to rank two submissions reliably (#769318). Decide with prompt-grouped CV.
+- Test set is NOT 18 answers per prompt: test-time grouping cost 0.027 on LB (#769262); Hungarian +0.10 CV → 0.000 LB (#767025). Dropped.
+- Non-Qwen 7–8B readers add no diversity (#769262). Whole-test inference methods are allowed (#767213).
+- Likely top-team lever (0.82–0.84): large self-generated real-API data in host format + 27B-class readers trained on it.

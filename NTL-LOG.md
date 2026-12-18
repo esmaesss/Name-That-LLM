@@ -61,3 +61,15 @@ crtproduction/name-that-llm-open-pool (478k, weighted) · prvsiyan/prvsiyans-ext
 - Test set is NOT 18 answers per prompt: test-time grouping cost 0.027 on LB (#769262); Hungarian +0.10 CV → 0.000 LB (#767025). Dropped.
 - Non-Qwen 7–8B readers add no diversity (#769262). Whole-test inference methods are allowed (#767213).
 - Likely top-team lever (0.82–0.84): large self-generated real-API data in host format + 27B-class readers trained on it.
+
+### Agents measured on a strong stack (local/stack_eval.py, 2026-12-18)
+Base: 7 shared reader OOFs (siddhantrajhans pipeline, #767293) stacked → 0.6657 (plain sum 0.6750). Nested λ, paired prompt-bootstrap CI.
+| setup | BA | Δ | 95% CI |
+|---|---|---|---|
+| stack | 0.6657 | — | — |
+| + GLM-likelihood agent | 0.7076 | +0.042 | [+0.033, +0.051] |
+| + Flash TF-IDF agent | 0.6687 | +0.003 | [−0.002, +0.007] |
+| + both, calibrated | 0.7132 | +0.048 | [+0.038, +0.058] |
+- Flash agent in-group 0.611 < readers' own 0.651: the LLM readers already split Flash better; agent adds ≈ nothing, prefers λ=0.25. Expect NTL-07/08 ≈ base.
+- GLM gain is large here, but the public 0.744/0.754 stacks ALREADY contain a GLM-likelihood stage → not a free gain on them.
+- Local DeBERTa Gemini agent: folds 0–2 = 0.51/0.50/0.61, then the run died with a CUDA "unknown error" (WSL GPU fault). Not restarted: weaker than readers.

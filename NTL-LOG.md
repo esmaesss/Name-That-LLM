@@ -73,3 +73,13 @@ Base: 7 shared reader OOFs (siddhantrajhans pipeline, #767293) stacked → 0.665
 - Flash agent in-group 0.611 < readers' own 0.651: the LLM readers already split Flash better; agent adds ≈ nothing, prefers λ=0.25. Expect NTL-07/08 ≈ base.
 - GLM gain is large here, but the public 0.744/0.754 stacks ALREADY contain a GLM-likelihood stage → not a free gain on them.
 - Local DeBERTa Gemini agent: folds 0–2 = 0.51/0.50/0.61, then the run died with a CUDA "unknown error" (WSL GPU fault). Not restarted: weaker than readers.
+
+### Fidelity filter test (local/filter_test.py, TF-IDF, honest 5-fold)
+Pool rows ranked by p(own label) under a TF-IDF model trained on the other folds' official rows.
+| keep per label | filtered | random (same size) |
+|---|---|---|
+| 100% | 0.4716 | — |
+| 70% | 0.4460 | 0.4531 |
+| 50% | 0.4275 | 0.4263 |
+| 30% | 0.3886 | 0.3912 |
+→ Filtering by TF-IDF fidelity = random selection; amount of data dominates. NTL-09 (same A/B with a Qwen3-4B LoRA reader, 2×T4) running to confirm with a strong reader.

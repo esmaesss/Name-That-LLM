@@ -40,6 +40,8 @@ import numpy as np
 import pandas as pd
 import torch
 
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
 T0 = time.time()
 
 
@@ -64,8 +66,8 @@ USER_TURN = "Write a single paragraph on the topic, with no title or headings."
 MAX_TOKENS = 448
 
 SCORERS = {  # short name -> Kaggle model variation slug
-    "g4b": "gemma-4-12b",       # pre-trained base
-    "g4i": "gemma-4-12b-it",    # instruction-tuned: closest to how Gemini answers users
+    "g4b": "gemma-4-e4b",        # pre-trained base (E4B: same family, fits 2xT4 with room to score)
+    "g4i": "gemma-4-e4b-it",     # instruction-tuned: closest to how Gemini answers users
 }
 
 
@@ -73,7 +75,10 @@ def load(path):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(path)
-    kw = dict(device_map="auto", torch_dtype=torch.float16, low_cpu_mem_usage=True)
+    # Cap GPU 0: by default "auto" packs almost all layers there and leaves no room to score.
+    n = torch.cuda.device_count()
+    max_memory = {i: "12GiB" for i in range(n)} if n > 1 else None  # leave ~2.5 GB per GPU to score
+    kw = dict(device_map="auto", dtype=torch.float16, low_cpu_mem_usage=True, max_memory=max_memory)
     try:
         model = AutoModelForCausalLM.from_pretrained(path, **kw)
     except (ValueError, KeyError):
@@ -97,13 +102,17 @@ def encode(tok, text, chat):
 
 
 @torch.inference_mode()
-def score_all(tok, model, texts, chat, batch=8):
+def score_all(tok, model, texts, chat, batch=4):
     """Per passage: arrays of token log-prob, entropy and rank of the true token."""
     enc = [encode(tok, t, chat) for t in texts]
     order = np.argsort([len(e[0]) for e in enc])
     out = [None] * len(texts)
     pad = tok.pad_token_id if tok.pad_token_id is not None else 0
     dev = model.get_input_embeddings().weight.device
+    head = model.get_output_embeddings()
+    backbone = model.get_decoder() if hasattr(model, "get_decoder") else model.model
+    cfg = model.config.get_text_config() if hasattr(model.config, "get_text_config") else model.config
+    softcap = getattr(cfg, "final_logit_softcapping", None)
     for s in range(0, len(order), batch):
         idx = order[s: s + batch]
         L = max(len(enc[i][0]) for i in idx)
@@ -112,18 +121,26 @@ def score_all(tok, model, texts, chat, batch=8):
         for r, i in enumerate(idx):  # right padding; causal attention keeps real tokens exact
             ids[r, : len(enc[i][0])] = torch.tensor(enc[i][0])
             att[r, : len(enc[i][0])] = 1
-        logits = model(input_ids=ids.to(dev), attention_mask=att.to(dev)).logits.float()
-        logp = torch.log_softmax(logits[:, :-1], -1)
-        tgt = ids[:, 1:].to(logp.device)
-        tok_lp = logp.gather(-1, tgt[..., None])[..., 0]
-        ent = -(logp.exp() * logp).sum(-1)
-        rank = (logp > tok_lp[..., None]).sum(-1)  # 0 = model's top choice
+        # Run the network WITHOUT its output layer: hidden states are small (batch x len x d),
+        # full logits are huge (batch x len x 262k vocab). Then apply the output layer only to
+        # one passage's own token span at a time.
+        hidden = backbone(input_ids=ids.to(dev), attention_mask=att.to(dev)).last_hidden_state
         for r, i in enumerate(idx):
-            a, b = enc[i][1] - 1, len(enc[i][0]) - 1  # predictions for passage tokens only
-            out[i] = (tok_lp[r, a:b].cpu().numpy(), ent[r, a:b].cpu().numpy(), rank[r, a:b].cpu().numpy())
-        if not np.isfinite(tok_lp.cpu().numpy()).all():
-            log("WARNING: non-finite log-probs in fp16 batch", s)
-        del logits, logp
+            a, b = enc[i][1] - 1, len(enc[i][0]) - 1  # positions that predict the passage tokens
+            h = hidden[r, a:b].to(head.weight.device)
+            z = head(h).float()
+            if softcap:  # Gemma-style final logit soft-capping, if the config uses it
+                z = softcap * torch.tanh(z / softcap)
+            logp = torch.log_softmax(z, -1)
+            tgt = ids[r, a + 1: b + 1].to(logp.device)
+            tok_lp = logp.gather(-1, tgt[:, None])[:, 0]
+            ent = -(logp.exp() * logp).sum(-1)
+            rank = (logp > tok_lp[:, None]).sum(-1)  # 0 = the model's top choice
+            out[i] = (tok_lp.cpu().numpy(), ent.cpu().numpy(), rank.cpu().numpy())
+            if not np.isfinite(out[i][0]).all():
+                log("WARNING: non-finite log-probs (fp16 overflow?) in passage", i)
+            del z, logp
+        del hidden
     return out
 
 

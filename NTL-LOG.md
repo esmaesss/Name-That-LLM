@@ -37,3 +37,13 @@ crtproduction/name-that-llm-open-pool (478k, weighted) · prvsiyan/prvsiyans-ext
 ### Running experiments
 - NTL-04 Flash specialist (CPU, TF-IDF, external-only training → tested on 450 official Flash rows).
 - NTL-05 **open-weight sibling proxy likelihood** (new idea): Gemma-4-12B base + it scoring of all train passages, Binoculars contrasts; does it recognise Gemini? Next: gpt-oss → GPT, Qwen3.8-27B → qwen3.8-max.
+
+## 2026-12-18
+- **LB: NTL-02 baseline (public 0.744 replay) = 0.738** (noise vs 0.744).
+- NTL-04 Flash agent: external 0.591 → ext+train 0.598 → **+ nested per-class bias 0.633**; 3.7 recall 0.21 → 0.53; biases identical in 5/5 folds.
+- NTL-05 v2/v3 OOM (Gemma-4-12B ≈ 24 GB fp16 does not leave scoring room on 2×T4) → v4 uses Gemma-4-E4B.
+- Local bench v1: same-feature agents add nothing (0.494 → ≤0.496) → agents must bring different information (features / data / objective). Hard groups discovered automatically from the confusion matrix.
+- DeBERTa-v3-small Gemini agent training on local RTX 4050 (restarted after session kill).
+- AI Studio quota resets at 11:00 TR time.
+- NTL-05 v4 (Gemma-4-E4B base+it proxy likelihood): Gemini-vs-rest AUC 0.70, Flash 3-way 0.44 from 20 features, but TF-IDF+proxy 18-way 0.346 → 0.343 (hurts). Weak family fingerprint; larger Gemma deprioritised. Features saved for stacker.
+- Laptop sleep pauses local runs (DeBERTa lost ~3.5 h); keep plugged in, sleep off.

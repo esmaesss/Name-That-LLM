@@ -96,22 +96,41 @@ External + official 0.598
 
 \+ per-class calibration 0.633
 
+## The hard test: on top of strong LLM readers
+
+An agent that beats a weak model may add nothing to a strong one. So both agents were
+re-tested on top of a stack of 7 public Qwen readers (0.666), with the same honest
+protocol:
+
+| added to the 7-reader stack | balanced acc. | gain |
+|---|---|---|
+| nothing | 0.666 | — |
+| GLM-likelihood agent | 0.708 | **+0.042** (CI +0.033 to +0.051) |
+| Gemini Flash agent | 0.669 | +0.003 (CI includes zero) |
+
+The GLM agent still brings what no reader has: GLM's own likelihoods. The Flash agent
+splits Gemini versions *worse* than the readers already do (0.611 vs 0.651), so it adds
+nothing. This adds a third principle: **judge every agent against the strongest base
+available.**
+
 ### Ideas that did not work
 
 - Specialists with the generalist's own features: no gain (bench v1).
 - Gemma-4-E4B likelihood as a Gemini fingerprint: Gemini-vs-rest AUC 0.70, and adding it lowered 18-way accuracy (0.346 → 0.343).
 - Calibrating an agent already trained on official rows: no change (0.552 → 0.547).
+- The Gemini Flash agent on top of strong readers: +0.003, within noise.
+- Keeping only the most "official-looking" pool rows: no better than random rows of the same size, and worse than keeping all (0.472).
+- DeBERTa-v3-small Gemini agent: 0.51 / 0.50 / 0.61 on three folds, weaker than the readers; stopped.
 
 ## Next steps
 
-- First leaderboard test: the calibrated Gemini agent as an in-family correction on top of the 0.744 stack, at λ = 0.5 and 0.25.
-- DeBERTa-v3-small agents per group on the local GPU (first fold 0.51 for Gemini; running).
-- GPT-5.6 agent with a different reader (tag-conditioned LM or gpt-oss likelihood).
-- A fidelity filter for pool rows before training any agent.
+- NTL-09: does a filtered pool train a better Qwen3-4B reader than random rows? And does a pool-only reader add new information to the 7-reader stack? (running on Kaggle)
+- Agents for the GPT-5.6 siblings with a reader the stack does not have (gpt-oss likelihood).
+- More data, not cleaner data: train readers on many more pool rows.
 
 ## Caveats
 
-All gains above are measured against our own TF-IDF generalist (0.494), not against the public 0.744 reader stack, which already contains a GLM likelihood stage. The added value on top of that stack is only measurable on the leaderboard, where our replay of it scored 0.738.
+The first results were measured against our own TF-IDF generalist (0.494); the strong-reader test above corrects for that. The public 0.744/0.754 notebooks already include a GLM-likelihood stage, so the GLM agent's gain is mostly taken there. Single public leaderboard scores vary by about ±0.01, so decisions are made with prompt-grouped cross-validation, not leaderboard differences.
 
 ## Files
 
@@ -124,5 +143,8 @@ All gains above are measured against our own TF-IDF generalist (0.494), not agai
 | `kernels/ntl-04-flash-specialist` | Gemini agent trained on external data (Kaggle) |
 | `kernels/ntl-05-proxy-likelihood` | Gemma-4 proxy likelihood (Kaggle GPU) |
 | `kernels/ntl-06-flash-agent` | final Gemini agent for submission |
+| `local/stack_eval.py` | agents tested on top of 7 strong readers |
+| `local/filter_test.py` | fidelity filter vs random pool rows |
+| `kernels/ntl-09-filtered-reader` | filtered vs random Qwen3-4B reader |
 
 Repository branch `model-agents` of Name-That-LLM. Numbers are from local and Kaggle runs on 17–18 December 2026.

@@ -69,7 +69,7 @@ prompt-bootstrap confidence intervals.
 | v2: same agent, B stacking | 0.5531 | +0.059 [+0.043, +0.074] |
 | v2: same agent, A cascade | 0.5361 | +0.042 [+0.035, +0.049] |
 | v2: same agent, C gated | 0.5131 | +0.019 [+0.014, +0.025] |
-| v2: DeBERTa-v3-small agents | *running* | |
+| v2: DeBERTa-v3-small Gemini agent (local GPU) | stopped after 3/5 folds | in-group 0.51 / 0.50 / 0.61, weaker than the readers |
 
 **The likelihood agent** reads each passage through GLM-5.3 and GLM-5.3-Flash themselves
 (log-prob, entropy and rank statistics, plus GLM-5.3 − Flash contrasts) and decides only
@@ -104,6 +104,54 @@ to the 5th fixes most of it, and the learned biases were identical in all 5 fold
 > Principle 2: every agent ends with a small **calibration step learned on the competition's
 > own passages** — external data teaches the skill, official data sets the operating point.
 
+### 4.1 The real test: agents on top of a strong stack (18 December 2026)
+
+Every gain above was measured against our own TF-IDF generalist (0.494). The public
+notebooks start from LLM readers that are far stronger, so the honest question is
+whether an agent still adds something **on top of readers like those**.
+
+The public pipeline write-up (forum #767293) shared out-of-fold predictions of 7 Qwen
+readers on all 2,699 official passages. Stacked with a logistic regression (out-of-fold,
+same 5 prompt-grouped folds) they give a strong base of **0.666**. Our agents were added
+with the E wiring, every weight chosen on 4 folds and applied to the 5th
+(`local/stack_eval.py`):
+
+| setup | balanced acc. | gain | 95% CI |
+|---|---|---|---|
+| stack of 7 shared readers | 0.6657 | — | — |
+| + GLM-likelihood agent | 0.7076 | **+0.042** | [+0.033, +0.051] |
+| + Gemini Flash TF-IDF agent | 0.6687 | +0.003 | [−0.002, +0.007] |
+| + both, calibrated | 0.7132 | +0.048 | [+0.038, +0.058] |
+
+- **The GLM agent survives:** it still adds +0.042 because no reader sees GLM's own
+  likelihoods. The public 0.744/0.754 notebooks, however, already contain a GLM-likelihood
+  stage, so this gain is largely taken there.
+- **The Flash agent does not:** inside its group it scores 0.611, while the readers
+  already reach 0.651. It knows nothing the readers don't; given the choice, it asks for a
+  small weight (λ = 0.25). Our leaderboard submissions with it (NTL-07, NTL-08) are
+  therefore expected to score the same as their bases.
+
+> **Principle 3:** an agent is judged against the **strongest** base available, not
+> against a weak generalist. The same agent can be worth +0.035 against TF-IDF and
+> nothing against LLM readers.
+
+### 4.2 Cleaner training data? The fidelity filter (negative)
+
+Pool rows were ranked by how strongly a model trained on official rows recognises them as
+their claimed author, and only the most "host-like" rows were kept (`local/filter_test.py`,
+honest 5-fold):
+
+| pool rows kept per label | filtered | random, same size |
+|---|---|---|
+| 100% | **0.4716** | — |
+| 70% | 0.4460 | 0.4531 |
+| 50% | 0.4275 | 0.4263 |
+| 30% | 0.3886 | 0.3912 |
+
+Filtering is no better than random selection, and every cut loses to keeping all rows:
+**the amount and variety of data matter more than this kind of cleanliness**. The same A/B
+with a Qwen3-4B LoRA reader runs as NTL-09 (`kernels/ntl-09-filtered-reader`).
+
 Hard groups were **discovered automatically** by clustering the generalist's confusion
 matrix; they match the groups listed in §1.
 
@@ -111,6 +159,10 @@ matrix; they match the groups listed in §1.
 
 | file | role |
 |---|---|
+| `local/stack_eval.py` | agents measured on top of a stack of 7 shared reader OOFs |
+| `local/filter_test.py` | fidelity filter vs random selection of pool rows |
+| `kernels/ntl-07-flash-submit`, `kernels/ntl-08-flash-on-754` | leaderboard submissions with the Flash agent |
+| `kernels/ntl-09-filtered-reader` | filtered vs random Qwen3-4B reader A/B |
 | `local/bench.py` | generalist, automatic discovery of hard groups, v1 agents, architectures A/B/C/E |
 | `local/deep_expert.py` | one deep agent per hard group (DeBERTa-v3-small, local GPU) |
 | `local/combine.py` | plugs any saved agents into the architectures and compares them |

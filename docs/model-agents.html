@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model agents</title>
+<meta name="claude:search" content="A design write-up for an ensemble of specialist models that identify which large language model wrote a short paragraph. It shows an architecture diagram of a generalist classifier routing hard sibling decisions to dedicated agents, then the reasoning, experiment results as bar comparisons and the wiring options tested. Also known as mixture of experts, separation of concerns or a model committee.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d8cfe0;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3a2a42;--panel:#24162b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0 0 16px}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:18px;font-weight:600;margin:24px 0 8px}
+p,li{color:var(--soft);max-width:70ch}
+strong{color:var(--ink)}
+.lead{font-size:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:"Inter Tight",sans-serif;font-weight:300;font-size:clamp(56px,9vw,96px);line-height:1;color:var(--rose)}
+.figs{display:flex;flex-wrap:wrap;gap:28px;margin:20px 0}
+.figs div{min-width:120px}
+.figs b{display:block;font-family:"Inter Tight",sans-serif;font-weight:500;font-size:30px;color:var(--ink)}
+.figs span{font-size:13px;color:var(--soft)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--soft);margin-top:10px}
+svg{max-width:100%;height:auto;display:block}
+.nav{display:flex;gap:20px;overflow-x:auto;border-block:1px solid var(--line);padding-block:12px;font-size:15px}
+.nav a{flex:none;color:var(--soft);text-decoration:none}
+.nav a:hover,.nav a:focus-visible{color:var(--rose)}
+.alt{background:var(--panel)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink)}
+td{color:var(--soft)}
+.scroll{overflow-x:auto}
+.bars{display:grid;gap:10px;margin-top:16px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:15px}
+.bar .t{height:22px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--dusk)}
+.bar.win .t i{background:var(--rose)}
+.bar .v{font-variant-numeric:tabular-nums;color:var(--ink)}
+.bar .n{color:var(--soft)}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4.5em}.bar .t{grid-column:1/-1;order:3}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink)}.stack td:empty{display:none}}
+.rule{border-left:2px solid var(--rose);padding-left:16px;margin:20px 0}
+.rule p{color:var(--ink);font-size:17px;margin:0}
+code{font-size:14px;color:var(--rose);overflow-wrap:anywhere}
+footer{font-size:14px;color:var(--soft)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap hero">
+<div>
+<h1>Model agents: one specialist per hard decision</h1>
+<p class="lead">For the Kaggle <strong>Name That LLM</strong> competition (which of 18 models wrote a paragraph), the system is built like a program of functions: a generalist decides the family, and specialist agents settle the near-identical siblings inside it.</p>
+<div class="big">+0.058</div>
+<p>Balanced accuracy gained by adding <strong>one</strong> agent that brings new information: a GLM-likelihood specialist for the GLM-5.3 / GLM-5.3-Flash / Claude-Fable-5 corner (0.494 → 0.552, 95% CI +0.049 to +0.066).</p>
+<div class="figs">
+<div><b>0.40 → 0.79</b><span>worst corner, inside its group</span></div>
+<div><b>0.21 → 0.53</b><span>Gemini 3.7 recall after calibration</span></div>
+<div><b>5 groups</b><span>found automatically from errors</span></div>
+</div>
+</div>
+<figure>
+<svg viewBox="0 0 640 430" role="img" aria-label="A passage goes to a generalist that outputs 18 probabilities. Hard sibling groups are sent to specialist agents that only re-split probability inside their group, and the corrected distribution gives the answer.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d8cfe0"/></marker></defs>
+<g font-family="Inter,sans-serif" font-size="13" fill="#fff">
+<rect x="10" y="185" width="96" height="52" rx="8" fill="#24162b" stroke="#8f7aa8"/>
+<text x="58" y="208" text-anchor="middle">passage</text>
+<text x="58" y="225" text-anchor="middle" fill="#d8cfe0" font-size="11">40–250 words</text>
+<line x1="106" y1="211" x2="146" y2="211" stroke="#d8cfe0" marker-end="url(#ar)"/>
+<rect x="150" y="170" width="120" height="82" rx="8" fill="#24162b" stroke="#8f7aa8"/>
+<text x="210" y="200" text-anchor="middle">generalist</text>
+<text x="210" y="218" text-anchor="middle" fill="#d8cfe0" font-size="11">all 18 labels</text>
+<text x="210" y="234" text-anchor="middle" fill="#d8cfe0" font-size="11">decides the family</text>
+<g stroke="#d8cfe0" fill="none">
+<path d="M270 190 C300 190 300 52 336 52" marker-end="url(#ar)"/>
+<path d="M270 200 C305 200 305 132 336 132" marker-end="url(#ar)"/>
+<path d="M270 211 L336 211" marker-end="url(#ar)" stroke="#ff8fa3" stroke-width="2"/>
+<path d="M270 222 C305 222 305 290 336 290" marker-end="url(#ar)"/>
+<path d="M270 232 C300 232 300 370 336 370" marker-end="url(#ar)"/>
+</g>
+<text x="300" y="164" text-anchor="middle" fill="#d8cfe0" font-size="11" transform="rotate(-62 300 164)">group mass</text>
+<g>
+<rect x="340" y="30" width="172" height="44" rx="8" fill="#24162b" stroke="#8f7aa8"/>
+<text x="352" y="49">Gemini 3.6 · 3.7 · 3.8</text>
+<text x="352" y="65" fill="#d8cfe0" font-size="11">TF-IDF on real pairs + calib.</text>
+<rect x="340" y="110" width="172" height="44" rx="8" fill="#24162b" stroke="#8f7aa8"/>
+<text x="352" y="129">GPT-5.6 luna · sol · terra</text>
+<text x="352" y="145" fill="#d8cfe0" font-size="11">next: tag-conditioned LM</text>
+<rect x="340" y="186" width="172" height="50" rx="8" fill="#3a1f33" stroke="#ff8fa3" stroke-width="2"/>
+<text x="352" y="206">GLM · GLM-Flash · Fable</text>
+<text x="352" y="223" fill="#ff8fa3" font-size="11">GLM likelihood · 0.79 in group</text>
+<rect x="340" y="268" width="172" height="44" rx="8" fill="#24162b" stroke="#8f7aa8"/>
+<text x="352" y="287">Opus 4.8 · Sonnet 5</text>
+<text x="352" y="303" fill="#d8cfe0" font-size="11">next agent</text>
+<rect x="340" y="348" width="172" height="44" rx="8" fill="#24162b" stroke="#8f7aa8"/>
+<text x="352" y="367">gpt-5.5 · qwen3.8-max</text>
+<text x="352" y="383" fill="#d8cfe0" font-size="11">cross-family pair</text>
+</g>
+<g stroke="#d8cfe0" fill="none">
+<path d="M512 52 C545 52 545 196 566 200" marker-end="url(#ar)"/>
+<path d="M512 132 C540 132 540 204 566 205" marker-end="url(#ar)"/>
+<path d="M512 211 L566 211" marker-end="url(#ar)" stroke="#ff8fa3" stroke-width="2"/>
+<path d="M512 290 C540 290 540 218 566 217" marker-end="url(#ar)"/>
+<path d="M512 370 C545 370 545 226 566 222" marker-end="url(#ar)"/>
+</g>
+<text x="540" y="168" text-anchor="middle" fill="#d8cfe0" font-size="11" transform="rotate(-70 540 168)">split inside</text>
+<rect x="570" y="180" width="62" height="62" rx="31" fill="#ff8fa3"/>
+<text x="601" y="216" text-anchor="middle" fill="#1a0f1f" font-weight="600">answer</text>
+</g>
+</svg>
+<figcaption>The generalist keeps each family's total probability; an agent may only re-split it among its siblings, so it can never move a passage to another family.</figcaption>
+</figure>
+</div>
+</section>
+
+<nav class="band" style="padding-block:0">
+<div class="wrap nav">
+<a href="#why">Why agents</a><a href="#principles">Principles</a><a href="#wiring">Wiring</a><a href="#results">Results</a><a href="#next">Next</a><a href="#files">Files</a>
+</div>
+</nav>
+
+<section class="band" id="why">
+<div class="wrap grid2">
+<div>
+<h2>One task hides several different problems</h2>
+<p>Looking at the errors, the 18-way task is easy at the family level and hard inside families. A single model must <strong>trade these problems off</strong> against each other: the features and capacity that separate Gemini versions are not the ones that separate GLM from Claude, and a loss summed over 18 labels is dominated by the easy family decisions.</p>
+<p>So each hard part gets its own model, trained only on its narrow question ("which of these siblings wrote it?"), the way a project splits work into functions with one job each.</p>
+</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Hard part</th><th>Evidence (prompt-grouped OOF)</th></tr></thead>
+<tbody id="hard"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="principles">
+<div class="wrap">
+<h2>Two principles the experiments added</h2>
+<div class="grid2">
+<div>
+<h3>1. An agent must bring information the generalist lacks</h3>
+<p>Bench v1 gave the specialists the same TF-IDF features and data as the generalist. They added nothing: 0.4942 → at most 0.4964, every interval containing zero. An expert that sees the same evidence learns the same thing.</p>
+<div class="rule"><p>Every agent differs in how it reads (likelihood, deep model, style-only view), what it learns from (real matched pairs, filtered pool rows) or what it optimises (sibling-only labels).</p></div>
+</div>
+<div>
+<h3>2. External data teaches, official data calibrates</h3>
+<p>The Gemini agent trained on public data recognised the competition's 3.7 only 16–21% of the time: external "3.7" text is shifted from the host's. One bias per class, learned on four folds and applied to the fifth, lifted 3.7 recall to 0.53 and the agent from 0.598 to 0.633. The biases were identical in all five folds (+1.0 for 3.7, −0.5 for 3.8), so the shift is systematic.</p>
+<div class="rule"><p>Agents trained on external data end with a calibration step; agents trained on official rows don't need one (for the GLM agent it changed nothing).</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="wiring">
+<div class="wrap">
+<h2>How agents talk to each other: in-family correction wins</h2>
+<p>Like functions, agents can be chained, run in parallel or called on demand. Each wiring was scored on the same 2,699 official passages, out-of-fold over five prompt-grouped folds, blend weights chosen on four folds and applied to the fifth, with paired prompt-bootstrap intervals. Bars show 18-way balanced accuracy with the GLM-likelihood agent added.</p>
+<div class="bars" id="wires"></div>
+<div class="grid2" style="margin-top:28px">
+<div><h3>Why E is preferred over B</h3><p>Nearly the same score as stacking with one parameter, the same value (λ = 0.5) chosen in all five folds, a narrower interval, and a guarantee that a passage never leaves its family.</p></div>
+<div><h3>Why A and C lose</h3><p>The cascade makes a hard routing decision, so a passage sent to the wrong group can no longer be corrected. The gate rarely opens because the generalist is seldom confident enough about the group.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="results">
+<div class="wrap">
+<h2>Agents are judged on their own question first</h2>
+<p>Within-group balanced accuracy, tested on official passages the agent never saw.</p>
+<div class="grid2">
+<div>
+<h3>GLM-5.3 / GLM-5.3-Flash / Claude-Fable-5 (chance 0.33)</h3>
+<div class="bars" id="glm"></div>
+</div>
+<div>
+<h3>Gemini 3.6 / 3.7 / 3.8 Flash (chance 0.33)</h3>
+<div class="bars" id="gem"></div>
+</div>
+</div>
+<h3>Ideas that did not work</h3>
+<ul id="neg"></ul>
+</div>
+</section>
+
+<section class="band" id="next">
+<div class="wrap grid2">
+<div>
+<h2>Next steps</h2>
+<ul id="todo"></ul>
+</div>
+<div>
+<h2>Caveats</h2>
+<p>All gains above are measured against our own TF-IDF generalist (0.494), not against the public 0.744 reader stack, which already contains a GLM likelihood stage. The added value on top of that stack is only measurable on the leaderboard, where our replay of it scored 0.738.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="files">
+<div class="wrap">
+<h2>Files</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>File</th><th>Role</th></tr></thead>
+<tbody id="files-t"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">Repository branch <code>model-agents</code> of Name-That-LLM. Numbers are from local and Kaggle runs on 17–18 December 2026.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill=(id,html)=>{document.getElementById(id).innerHTML=html};
+const hard=[
+["Gemini 3.6 / 3.7 / 3.8 Flash","3.7 ↔ 3.8 confused 30% of the time"],
+["GPT-5.6 luna / sol / terra","sol ↔ terra 20%, luna ↔ sol 17%"],
+["GLM-5.3 / GLM-5.3-Flash / Claude-Fable-5","recall 0.19 / 0.31 / 0.25"],
+["Claude Opus 4.8 ↔ Sonnet 5","12%"],
+["gpt-5.5 ↔ qwen3.8-max","10%, a cross-family surprise"],
+["Short passages (≤ 60 words)","0.38 vs 0.63 for long ones"],
+["New topics in the test set","deep layers encode topic, not style"]];
+fill('hard',hard.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join(''));
+const bars=(id,rows,lo,hi)=>fill(id,rows.map(([n,v,note,win])=>`<div class="bar${win?' win':''}"><span class="n">${esc(n)}</span><span class="t"><i style="width:${Math.max(2,(v-lo)/(hi-lo)*100)}%"></i></span><span class="v">${v.toFixed(3)}${note?` <small class="n">${esc(note)}</small>`:''}</span></div>`).join(''));
+bars('wires',[
+["Generalist alone",0.4942,""],
+["C · gated",0.5131,"+0.019"],
+["A · cascade",0.5361,"+0.042"],
+["E · in-family correction",0.5520,"+0.058",1],
+["B · stacking",0.5531,"+0.059"]],0.45,0.56);
+bars('glm',[
+["TF-IDF generalist",0.395],
+["TF-IDF agent (v1)",0.401],
+["GLM likelihood, log. regression",0.764],
+["GLM likelihood, LightGBM",0.786,"",1],
+["Agent + generalist blend",0.797]],0.3,0.82);
+bars('gem',[
+["Official rows only",0.471],
+["Open Pool",0.576],
+["Pool + real 3.7/3.8 pairs",0.591],
+["External + official",0.598],
+["+ per-class calibration",0.633,"",1]],0.3,0.66);
+fill('neg',[
+"Specialists with the generalist's own features: no gain (bench v1).",
+"Gemma-4-E4B likelihood as a Gemini fingerprint: Gemini-vs-rest AUC 0.70, and adding it lowered 18-way accuracy (0.346 → 0.343).",
+"Calibrating an agent already trained on official rows: no change (0.552 → 0.547)."
+].map(s=>`<li>${esc(s)}</li>`).join(''));
+fill('todo',[
+"First leaderboard test: the calibrated Gemini agent as an in-family correction on top of the 0.744 stack, at λ = 0.5 and 0.25.",
+"DeBERTa-v3-small agents per group on the local GPU (first fold 0.51 for Gemini; running).",
+"GPT-5.6 agent with a different reader (tag-conditioned LM or gpt-oss likelihood).",
+"A fidelity filter for pool rows before training any agent."
+].map(s=>`<li>${esc(s)}</li>`).join(''));
+fill('files-t',[
+["local/bench.py","generalist, automatic hard-group discovery, v1 agents, wirings A/B/C/E"],
+["local/glm_expert.py","GLM-likelihood agent for the GLM / Fable corner"],
+["local/deep_expert.py","DeBERTa agent per hard group (local GPU)"],
+["local/combine.py","plugs saved agents into the wirings, with nested calibration"],
+["kernels/ntl-04-flash-specialist","Gemini agent trained on external data (Kaggle)"],
+["kernels/ntl-05-proxy-likelihood","Gemma-4 proxy likelihood (Kaggle GPU)"],
+["kernels/ntl-06-flash-agent","final Gemini agent for submission"]
+].map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td></tr>`).join(''));
+}
+</script>
+</body>
+</html>

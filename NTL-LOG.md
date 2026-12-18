@@ -6,7 +6,10 @@ Budget 0 TL · Kaggle account `esmaal` · deadline 2027-01-14 (entry 2027-01-06)
 ## LB submissions
 | date | ref | kernel | what | public LB |
 |---|---|---|---|---|
-| 2026-12-17 | 60020029 | esmaal/ntl-02-baseline-744 v1 | public 0.744 stack replay (Areeb Ali V-latest) | pending |
+| 2026-12-17 | 60020029 | esmaal/ntl-02-baseline-744 v1 | public 0.744 stack replay (Areeb Ali V-latest) | **0.738** |
+| 2026-12-18 | 60062826 | esmaal/ntl-07-flash-submit v2 | stack + Gemini Flash agent (NTL-06), in-family correction λ=0.5 | pending |
+| 2026-12-18 | 60062883 | esmaal/ntl-07-flash-submit v3 | same, λ=0.25 | pending |
+| 2026-12-18 | 60067403 | esmaal/ntl-08-flash-on-754 v1 | public 0.754 stack (r27 Qwen3.8-27B NF4 reader, w 2.2) + Flash agent λ=0.5 | pending |
 
 ## 2026-12-17 — findings
 - LB: #1 0.842, #10 0.816, #50 0.775, #200–#1000 = 0.744 (public-notebook tie), 10,087 teams.
@@ -37,3 +40,46 @@ crtproduction/name-that-llm-open-pool (478k, weighted) · prvsiyan/prvsiyans-ext
 ### Running experiments
 - NTL-04 Flash specialist (CPU, TF-IDF, external-only training → tested on 450 official Flash rows).
 - NTL-05 **open-weight sibling proxy likelihood** (new idea): Gemma-4-12B base + it scoring of all train passages, Binoculars contrasts; does it recognise Gemini? Next: gpt-oss → GPT, Qwen3.8-27B → qwen3.8-max.
+
+## 2026-12-18
+- **LB: NTL-02 baseline (public 0.744 replay) = 0.738** (noise vs 0.744).
+- NTL-04 Flash agent: external 0.591 → ext+train 0.598 → **+ nested per-class bias 0.633**; 3.7 recall 0.21 → 0.53; biases identical in 5/5 folds.
+- NTL-05 v2/v3 OOM (Gemma-4-12B ≈ 24 GB fp16 does not leave scoring room on 2×T4) → v4 uses Gemma-4-E4B.
+- Local bench v1: same-feature agents add nothing (0.494 → ≤0.496) → agents must bring different information (features / data / objective). Hard groups discovered automatically from the confusion matrix.
+- DeBERTa-v3-small Gemini agent training on local RTX 4050 (restarted after session kill).
+- AI Studio quota resets at 11:00 TR time.
+- NTL-05 v4 (Gemma-4-E4B base+it proxy likelihood): Gemini-vs-rest AUC 0.70, Flash 3-way 0.44 from 20 features, but TF-IDF+proxy 18-way 0.346 → 0.343 (hurts). Weak family fingerprint; larger Gemma deprioritised. Features saved for stacker.
+- Laptop sleep pauses local runs (DeBERTa lost ~3.5 h); keep plugged in, sleep off.
+- NTL-06: final Flash agent (71k rows, 600k features) → Kaggle Model instance esmaal/ntl-family-specialists/ScikitLearn/gemini-flash-agent.
+- NTL-07: stack + agent cell after ATLAS; final label lifted to the top of the stack split so later stages are respected; guard ≤35% Flash rows changed; mock-tested locally.
+- Local DeBERTa-v3-small Gemini agent: folds 0–1 at 0.51 / 0.50 (weak).
+- Design page (artifact): https://claude.ai/artifact/XzRnsGxJha6V8sA6FjL6AU
+
+### Leaderboard research (2026-12-18)
+- Public best 0.754 (kozykappa V1): +0.01 came from ONE stronger reader (Qwen3.8-27B NF4 LoRA "r27", weight 2.2). Big jumps = new strong evidence, not weight tuning.
+- Public LB noise: SD ≈ 0.010–0.012 per submission; ≥0.0075 difference needed to rank two submissions reliably (#769318). Decide with prompt-grouped CV.
+- Test set is NOT 18 answers per prompt: test-time grouping cost 0.027 on LB (#769262); Hungarian +0.10 CV → 0.000 LB (#767025). Dropped.
+- Non-Qwen 7–8B readers add no diversity (#769262). Whole-test inference methods are allowed (#767213).
+- Likely top-team lever (0.82–0.84): large self-generated real-API data in host format + 27B-class readers trained on it.
+
+### Agents measured on a strong stack (local/stack_eval.py, 2026-12-18)
+Base: 7 shared reader OOFs (siddhantrajhans pipeline, #767293) stacked → 0.6657 (plain sum 0.6750). Nested λ, paired prompt-bootstrap CI.
+| setup | BA | Δ | 95% CI |
+|---|---|---|---|
+| stack | 0.6657 | — | — |
+| + GLM-likelihood agent | 0.7076 | +0.042 | [+0.033, +0.051] |
+| + Flash TF-IDF agent | 0.6687 | +0.003 | [−0.002, +0.007] |
+| + both, calibrated | 0.7132 | +0.048 | [+0.038, +0.058] |
+- Flash agent in-group 0.611 < readers' own 0.651: the LLM readers already split Flash better; agent adds ≈ nothing, prefers λ=0.25. Expect NTL-07/08 ≈ base.
+- GLM gain is large here, but the public 0.744/0.754 stacks ALREADY contain a GLM-likelihood stage → not a free gain on them.
+- Local DeBERTa Gemini agent: folds 0–2 = 0.51/0.50/0.61, then the run died with a CUDA "unknown error" (WSL GPU fault). Not restarted: weaker than readers.
+
+### Fidelity filter test (local/filter_test.py, TF-IDF, honest 5-fold)
+Pool rows ranked by p(own label) under a TF-IDF model trained on the other folds' official rows.
+| keep per label | filtered | random (same size) |
+|---|---|---|
+| 100% | 0.4716 | — |
+| 70% | 0.4460 | 0.4531 |
+| 50% | 0.4275 | 0.4263 |
+| 30% | 0.3886 | 0.3912 |
+→ Filtering by TF-IDF fidelity = random selection; amount of data dominates. NTL-09 (same A/B with a Qwen3-4B LoRA reader, 2×T4) running to confirm with a strong reader.

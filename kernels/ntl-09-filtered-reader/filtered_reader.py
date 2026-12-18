@@ -80,6 +80,12 @@ if len(sys.argv) == 1:  # ---------------------------------------------------- d
 import torch
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
+# The Kaggle image ships torchao 0.10, which this peft rejects at import of its torchao
+# dispatcher; plain LoRA never needs torchao, so report it as unavailable.
+import peft.import_utils as _piu
+_piu.is_torchao_available = lambda: False
+import peft.tuners.lora.torchao as _pto
+_pto.is_torchao_available = lambda: False
 from peft import LoraConfig, get_peft_model
 arm = sys.argv[1]
 torch.manual_seed(SEED)

@@ -6,7 +6,9 @@ Budget 0 TL · Kaggle account `esmaal` · deadline 2027-01-14 (entry 2027-01-06)
 ## LB submissions
 | date | ref | kernel | what | public LB |
 |---|---|---|---|---|
-| 2026-12-17 | 60020029 | esmaal/ntl-02-baseline-744 v1 | public 0.744 stack replay (Areeb Ali V-latest) | pending |
+| 2026-12-17 | 60020029 | esmaal/ntl-02-baseline-744 v1 | public 0.744 stack replay (Areeb Ali V-latest) | **0.738** |
+| 2026-12-18 | 60062826 | esmaal/ntl-07-flash-submit v2 | stack + Gemini Flash agent (NTL-06), in-family correction λ=0.5 | pending |
+| 2026-12-18 | 60062883 | esmaal/ntl-07-flash-submit v3 | same, λ=0.25 | pending |
 
 ## 2026-12-17 — findings
 - LB: #1 0.842, #10 0.816, #50 0.775, #200–#1000 = 0.744 (public-notebook tie), 10,087 teams.
@@ -47,3 +49,7 @@ crtproduction/name-that-llm-open-pool (478k, weighted) · prvsiyan/prvsiyans-ext
 - AI Studio quota resets at 11:00 TR time.
 - NTL-05 v4 (Gemma-4-E4B base+it proxy likelihood): Gemini-vs-rest AUC 0.70, Flash 3-way 0.44 from 20 features, but TF-IDF+proxy 18-way 0.346 → 0.343 (hurts). Weak family fingerprint; larger Gemma deprioritised. Features saved for stacker.
 - Laptop sleep pauses local runs (DeBERTa lost ~3.5 h); keep plugged in, sleep off.
+- NTL-06: final Flash agent (71k rows, 600k features) → Kaggle Model instance esmaal/ntl-family-specialists/ScikitLearn/gemini-flash-agent.
+- NTL-07: stack + agent cell after ATLAS; final label lifted to the top of the stack split so later stages are respected; guard ≤35% Flash rows changed; mock-tested locally.
+- Local DeBERTa-v3-small Gemini agent: folds 0–1 at 0.51 / 0.50 (weak).
+- Design page (artifact): https://claude.ai/artifact/XzRnsGxJha6V8sA6FjL6AU

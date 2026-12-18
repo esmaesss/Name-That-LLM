@@ -1,0 +1,20 @@
+{
+ "id": "esmaal/ntl-06-flash-agent",
+ "title": "NTL-06 Flash Agent",
+ "code_file": "train_flash_agent.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_internet": false,
+ "dataset_sources": [
+  "crtproduction/name-that-llm-open-pool",
+  "c0nn1e/ntl-gemini-37-38-flash-matched-pairs"
+ ],
+ "competition_sources": [
+  "name-that-llm"
+ ],
+ "kernel_sources": [],
+ "model_sources": [],
+ "docker_image": "gcr.io/kaggle-private-byod/python@sha256:de153e6d303881930c51286216393d56f56b26458d0661350305a1e8144eea01"
+}

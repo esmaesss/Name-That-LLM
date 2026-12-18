@@ -110,6 +110,31 @@ def nested(fn, L, ex, grid=(0.25, 0.5, 0.75, 1.0)):
     return out, picks
 
 
+def fit_bias(Le, yy, g, grid=np.arange(-1.5, 1.51, 0.25), sweeps=2):
+    """Per-class bias for one agent (Principle 2: external data teaches the skill, official
+    data sets the operating point). Coordinate search on within-group balanced accuracy;
+    the first class is the reference (bias 0)."""
+    m = np.isin(yy, g)
+    yg = np.array([list(g).index(v) for v in yy[m]])
+    b = np.zeros(len(g))
+    for _ in range(sweeps):
+        for j in range(1, len(g)):
+            def sc(v):
+                bb = b.copy(); bb[j] = v
+                return balanced_accuracy_score(yg, (Le[m] + bb).argmax(1))
+            b[j] = max(grid, key=sc)
+    return b
+
+
+def calibrated(ex):
+    """Out-of-fold calibrated agents: biases fit on 4 folds' official rows, applied to the 5th."""
+    out = {g: np.zeros_like(e) for g, e in ex.items()}
+    for a, b in FOLDS:
+        for g, e in ex.items():
+            out[g][b] = lsm(e[b] + fit_bias(e[a], y[a], g))
+    return out
+
+
 def paired_ci(pa, pb, B=1000):
     r = np.random.RandomState(0)
     ug = np.unique(groups)
@@ -147,6 +172,13 @@ if EXPERTS:
     L, p = nested(cascade, L_base, EXPERTS); add(f"A cascade nested {p}", L)
     L, p = nested(gated, L_base, EXPERTS); add(f"C gated nested {p}", L)
     add("B stacking", stacking(L_base, EXPERTS))
+    EXC = calibrated(EXPERTS)
+    for g, Le in EXC.items():
+        m = np.isin(y, g)
+        yg = np.array([list(g).index(v) for v in y[m]])
+        print(f"calibrated {[LABELS[i][:12] for i in g]}: expert {balanced_accuracy_score(yg, Le[m].argmax(1)):.3f}")
+    L, p = nested(soft_family, L_base, EXC); add(f"E soft-family + calibration nested {p}", L)
+    add("B stacking + calibration", stacking(L_base, EXC))
 R = pd.DataFrame(rows)
 print(R.to_string(index=False))
 R.to_csv(OUT / "combine_results.csv", index=False)

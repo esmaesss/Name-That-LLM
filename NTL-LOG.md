@@ -109,3 +109,10 @@ Filtered vs random Qwen3-4B LoRA reader on unseen half B: 0.4922 vs 0.4907 (CI �
 - length: 3.6 ours 106 words median vs official 96; 3.8 equal (84).
 - pool-trained TF-IDF: official 3.6 recognised 69%, ours 42%; 3.8 ours 82% (n=11).
 → Fresh Gemini output differs from the competition's; would need em-dash filtering. Google Cloud prepayment postponed.
+
+### Plan to silver (2026-12-19)
+Leaderboard: silver = top 517 ≥ 0.752 (681 teams ≥ 0.752, 94 ≥ 0.760); we are 0.751 (~700th). Safe silver needs ≈ 0.760.
+Research: every strong single reader is two-stage (pool → train.csv); 14B ≈ 0.66–0.68 LB, 27B 0.67 LB / 0.706 CV; Keanan (top 10, no paid data):
+diminishing returns from more pool, 3/4 of errors inside the right lab; #769677: GLM stage worth 0.048, additions rarely transfer.
+NTL-11: stage-2 5-fold fine-tune of the best NTL-10 arm on train.csv, same folds as stack_eval (auto-pushed when NTL-10 finishes).
+Next if good: Qwen3-14B QLoRA two-stage; add our 5-fold reader to the public 0.754 stack.

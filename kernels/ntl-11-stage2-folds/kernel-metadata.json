@@ -1,0 +1,24 @@
+{
+ "id": "esmaal/ntl-11-stage2-folds",
+ "title": "NTL-11 Stage2 Folds",
+ "code_file": "stage2_folds.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "machine_shape": "NvidiaTeslaT4",
+ "enable_internet": false,
+ "dataset_sources": [
+  "crtproduction/name-that-llm-open-pool"
+ ],
+ "competition_sources": [
+  "name-that-llm"
+ ],
+ "kernel_sources": [
+  "esmaal/ntl-10-data-arms"
+ ],
+ "model_sources": [
+  "qwen-lm/qwen-3/Transformers/4b-base/1"
+ ],
+ "docker_image": "gcr.io/kaggle-private-byod/python@sha256:de153e6d303881930c51286216393d56f56b26458d0661350305a1e8144eea01"
+}

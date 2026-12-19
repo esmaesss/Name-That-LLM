@@ -99,3 +99,6 @@ Openings are real per-model signatures ("Behold the" ×5.7 opus-4-8, "Picture a"
 - One global weight: TF-IDF + rhythm via XGBoost 0.473 → 0.494 (+0.021, CI +0.011..+0.031, λ=0.3 in 5/5); LR +0.013, LGBM +0.018, RF +0.010.
 - On the strong 7-reader stack (0.666): rhythm adds nothing (best LGBM +0.003, CI −0.005..+0.011). LLM readers already see rhythm.
 Lesson: surface-style views are all functions of the same characters; they help a weak model but not LLM readers. Finer selective control needs more labelled rows, otherwise it overfits.
+
+### NTL-09 result (2026-12-19)
+Filtered vs random Qwen3-4B LoRA reader on unseen half B: 0.4922 vs 0.4907 (CI −0.018..+0.024): no difference. Pool-only reader on all rows 0.509; as an 8th stack member 0.6650 → 0.6624 (−0.003). Full write-up: docs/NTL-09.md.

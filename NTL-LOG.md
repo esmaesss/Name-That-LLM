@@ -102,3 +102,10 @@ Lesson: surface-style views are all functions of the same characters; they help 
 
 ### NTL-09 result (2026-12-19)
 Filtered vs random Qwen3-4B LoRA reader on unseen half B: 0.4922 vs 0.4907 (CI −0.018..+0.024): no difference. Pool-only reader on all rows 0.509; as an 8th stack member 0.6650 → 0.6624 (−0.003). Full write-up: docs/NTL-09.md.
+
+### Free fidelity check of our AI Studio Gemini generations (2026-12-19, local/fidelity_check.py)
+35 rows (24× 3.6, 11× 3.8; every 3.7 request was served as 3.8). vs 150 official passages per label:
+- em dash: official 0% of passages, ours 17% (3.6) / 9% (3.8) → same drift as forum #763835.
+- length: 3.6 ours 106 words median vs official 96; 3.8 equal (84).
+- pool-trained TF-IDF: official 3.6 recognised 69%, ours 42%; 3.8 ours 82% (n=11).
+→ Fresh Gemini output differs from the competition's; would need em-dash filtering. Google Cloud prepayment postponed.

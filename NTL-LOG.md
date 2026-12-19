@@ -116,3 +116,11 @@ Research: every strong single reader is two-stage (pool → train.csv); 14B ≈ 
 diminishing returns from more pool, 3/4 of errors inside the right lab; #769677: GLM stage worth 0.048, additions rarely transfer.
 NTL-11: stage-2 5-fold fine-tune of the best NTL-10 arm on train.csv, same folds as stack_eval (auto-pushed when NTL-10 finishes).
 Next if good: Qwen3-14B QLoRA two-stage; add our 5-fold reader to the public 0.754 stack.
+
+### NTL-10 / NTL-11 / NTL-12 results (2026-12-19/20)
+- NTL-10 (3,400/label, pool only): ALL 0.5524, NOPROXY 0.5550 → +0.045 vs NTL-09 rand (2,000/label, 0.509). Proxy rows: no effect.
+- NTL-11 (stage 2 on train.csv, 5 folds, from NOPROXY): OOF BA 0.5631 (folds .552/.578/.556/.567/.563); vs pool-only CI [-0.007, +0.023].
+  Weakest: glm-5.3 0.25, glm-flash 0.35, fable 0.38, gemini-3.7 0.40, gpt-5.6-sol 0.41.
+- As 8th stack member: 0.6650 → 0.6561, CI [-0.018, +0.000] → does not help (right on 25% of stack errors, too correlated/weak).
+- NTL-12: 5-fold NTL-11 adapters averaged, submitted standalone (diagnostic).
+Conclusion: the 4B model is capacity-limited; stage 2 adds little. Next: Qwen3-14B QLoRA two-stage.

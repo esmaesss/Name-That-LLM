@@ -124,3 +124,6 @@ Next if good: Qwen3-14B QLoRA two-stage; add our 5-fold reader to the public 0.7
 - As 8th stack member: 0.6650 → 0.6561, CI [-0.018, +0.000] → does not help (right on 25% of stack errors, too correlated/weak).
 - NTL-12: 5-fold NTL-11 adapters averaged, submitted standalone (diagnostic).
 Conclusion: the 4B model is capacity-limited; stage 2 adds little. Next: Qwen3-14B QLoRA two-stage.
+- NTL-12 public LB 0.527 (CV 0.563): LB ≈ CV − 0.036.
+- NTL-13 (Qwen3-14B NF4 QLoRA, DDP 2×T4, pool only, 3,628 rows/label, 9.9 h): BA 0.5787 (4B same data 0.555).
+  As 8th stack member: 0.6650 → 0.6579, CI [-0.015, +0.002] → no gain. NTL-14 (stage 2, 5 folds) running.

@@ -127,3 +127,10 @@ Conclusion: the 4B model is capacity-limited; stage 2 adds little. Next: Qwen3-1
 - NTL-12 public LB 0.527 (CV 0.563): LB ≈ CV − 0.036.
 - NTL-13 (Qwen3-14B NF4 QLoRA, DDP 2×T4, pool only, 3,628 rows/label, 9.9 h): BA 0.5787 (4B same data 0.555).
   As 8th stack member: 0.6650 → 0.6579, CI [-0.015, +0.002] → no gain. NTL-14 (stage 2, 5 folds) running.
+
+### Hybrid agent team + feature extraction (2026-12-20, local/hybrid_features.py, CPU)
+Base = 7-reader stack + GLM-likelihood agent (nested): 0.7098. 116 hand features in 4 groups (typo 20, rhythm 15, open 26, lex 55).
+Per-family XGBoost specialists (Claude/Gemini/GPT/GLM) read in-family base log-probs + chosen feature groups; a router picks,
+per family and on the 4 training folds, the feature groups and weight (margin 0.002 required).
+Result: router said "no" in 18 of 20 family×fold decisions; hybrid 0.7098, gain CI [-0.0015, +0.0015]. Not submitted.
+Lesson: on top of strong LLM readers, hand-made style features carry no extra evidence; the router correctly refuses them.

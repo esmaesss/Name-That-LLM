@@ -134,3 +134,20 @@ Per-family XGBoost specialists (Claude/Gemini/GPT/GLM) read in-family base log-p
 per family and on the 4 training folds, the feature groups and weight (margin 0.002 required).
 Result: router said "no" in 18 of 20 family×fold decisions; hybrid 0.7098, gain CI [-0.0015, +0.0015]. Not submitted.
 Lesson: on top of strong LLM readers, hand-made style features carry no extra evidence; the router correctly refuses them.
+
+### Stacking-layer tuning + hierarchical architecture (2026-12-21, CPU, nested OOF)
+local/stack_tuning.py (7 shared readers; all choices inside training folds):
+| variant | stack | CI vs LR C=0.1 | + GLM agent |
+|---|---|---|---|
+| V0 LR C=0.1 (old default) | 0.6657 | — | 0.7076 |
+| V1 standardize + tuned C (0.01 in 5/5 folds) | 0.6965 | [+0.018, +0.044] | 0.7413 |
+| V2 + per-reader temperature | 0.6958 | [+0.017, +0.043] | 0.7406 |
+| V3 + engineered features (entropy, margin, family masses, votes) | 0.7013 | [+0.023, +0.049] | 0.7373 |
+| V4 XGBoost stacker | 0.6813 | [+0.003, +0.029] | 0.7284 |
+| V5 LR+XGB blend | 0.6987 | [+0.019, +0.046] | 0.7406 |
+| V6 + per-class bias | 0.6943 | [+0.016, +0.042] | 0.7343 |
+Lesson: our default stacker was under-regularized; standardize + C=0.01 is the new offline base (0.6965 / 0.7413 with GLM).
+Caveat: sid's own pipeline already uses a tuned logistic stacker (public 0.727–0.732, CV 0.761), so this is a fix to OUR evaluator, not a new LB lever by itself.
+local/hier_stack.py: family router + per-family expert stackers: 0.6764 vs flat 0.6828 (CI [-0.020, +0.008]); mix flat+hier(XGB) 0.6891 (CI [+0.000, +0.012]). Hierarchy alone loses family accuracy (0.860 vs 0.878).
+local/reader_on_tuned.py (tuned base 0.6965): + NTL-10 0.6991 [-0.002, +0.007]; + NTL-11 0.7013 [-0.002, +0.011]; + NTL-13 0.6947 [-0.007, +0.003].
+On the tuned base our readers no longer hurt; NTL-11 is borderline positive. NTL-14 pending.

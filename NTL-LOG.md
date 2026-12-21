@@ -151,3 +151,5 @@ Caveat: sid's own pipeline already uses a tuned logistic stacker (public 0.727�
 local/hier_stack.py: family router + per-family expert stackers: 0.6764 vs flat 0.6828 (CI [-0.020, +0.008]); mix flat+hier(XGB) 0.6891 (CI [+0.000, +0.012]). Hierarchy alone loses family accuracy (0.860 vs 0.878).
 local/reader_on_tuned.py (tuned base 0.6965): + NTL-10 0.6991 [-0.002, +0.007]; + NTL-11 0.7013 [-0.002, +0.011]; + NTL-13 0.6947 [-0.007, +0.003].
 On the tuned base our readers no longer hurt; NTL-11 is borderline positive. NTL-14 pending.
+- NTL-14 (Qwen3-14B stage 2 on train.csv, 5 folds, one process per fold after a v1 OOM): OOF BA 0.5909 (folds .585/.617/.609/.584/.559), vs stage 1 0.579.
+  On the tuned stack: 0.6965 → 0.6958, CI [-0.007, +0.005] → no gain. Conclusion: our 4B/14B readers (pool or two-stage) do not add evidence beyond the 7 public readers.

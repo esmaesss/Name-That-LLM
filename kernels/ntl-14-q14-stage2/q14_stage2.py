@@ -29,7 +29,9 @@ if len(sys.argv) == 1:  # ---------------------------------------------------- d
     log("pip bitsandbytes", subprocess.run([sys.executable, "-m", "pip", "install", "--no-deps", "-q", whl]).returncode)
     arm = "q14_stage1"; json.dump({"arm": arm}, open(f"{W}/start.json", "w"))
     plan = {0: [0, 2, 4], 1: [1, 3]}                   # folds per GPU
-    procs = [subprocess.Popen([sys.executable, __file__, ",".join(map(str, fs))], env={**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu)},
+    # one fresh process per fold (v1 ran out of GPU memory on the second fold of a process: the 4-bit model was not fully freed)
+    chain = lambda fs: " ; ".join(f"{sys.executable} {__file__} {f}" for f in fs)
+    procs = [subprocess.Popen(["bash", "-c", chain(fs)], env={**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu), "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"},
                               stdout=open(f"{W}/log_gpu{gpu}.txt", "w"), stderr=subprocess.STDOUT) for gpu, fs in plan.items()]
     while any(p.poll() is None for p in procs):
         time.sleep(300)

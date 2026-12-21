@@ -153,3 +153,8 @@ local/reader_on_tuned.py (tuned base 0.6965): + NTL-10 0.6991 [-0.002, +0.007]; 
 On the tuned base our readers no longer hurt; NTL-11 is borderline positive. NTL-14 pending.
 - NTL-14 (Qwen3-14B stage 2 on train.csv, 5 folds, one process per fold after a v1 OOM): OOF BA 0.5909 (folds .585/.617/.609/.584/.559), vs stage 1 0.579.
   On the tuned stack: 0.6965 → 0.6958, CI [-0.007, +0.005] → no gain. Conclusion: our 4B/14B readers (pool or two-stage) do not add evidence beyond the 7 public readers.
+- 2026-12-21 local/generative_nb.py: class-conditional NB (Multinomial/Complement, char1-5 and word1-2, trained on 54k pool rows only).
+  Alone 0.31–0.37. On the tuned stack: best +0.004 [-0.003, +0.010]; top-3 together +0.000. Generative n-gram evidence is already covered by the readers → no gain.
+- Leaderboard: NTL-17 (public lightningv08 0.756) = 0.756, rank ~194–373 (medal zone). NTL-15 (two 0.755 tweaks combined) = 0.746. NTL-16 = no score (likely a 9 h timeout; forum #770656 reports Kaggle model files mounted over NFS reading 5–11× slower on some sessions).
+- NTL-18 = kozykappa "LB 0.757" pinned to version 45 (0.756 base + Kimi probe 0.10→0.08; v46–49 are later untested experiments). Push blocked by the weekly 30 h GPU quota (used by NTL-13/14 training); a retry script pushes it when the quota resets, then submits after the run.
+  Lesson: keep ≥10 h of weekly GPU in reserve for submission runs.

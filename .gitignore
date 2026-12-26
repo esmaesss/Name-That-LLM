@@ -9,3 +9,5 @@ __pycache__/
 *.token
 kaggle.json
 colab/data/
+colab/secret/
+colab/ds/

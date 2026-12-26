@@ -158,3 +158,8 @@ On the tuned base our readers no longer hurt; NTL-11 is borderline positive. NTL
 - Leaderboard: NTL-17 (public lightningv08 0.756) = 0.756, rank ~194–373 (medal zone). NTL-15 (two 0.755 tweaks combined) = 0.746. NTL-16 = no score (likely a 9 h timeout; forum #770656 reports Kaggle model files mounted over NFS reading 5–11× slower on some sessions).
 - NTL-18 = kozykappa "LB 0.757" pinned to version 45 (0.756 base + Kimi probe 0.10→0.08; v46–49 are later untested experiments). Push blocked by the weekly 30 h GPU quota (used by NTL-13/14 training); a retry script pushes it when the quota resets, then submits after the run.
   Lesson: keep ≥10 h of weekly GPU in reserve for submission runs.
+- 2026-12-26 White-box likelihood features (local/whitebox_local.py, run on Colab A100 since the user forbade heavy local jobs; colab/ntl_whitebox_colab.ipynb).
+  20 stats per passage (token log-prob quantiles, entropy, rank buckets, Fast-DetectGPT curvature) under Qwen3 base models.
+  Colab: alone 0.132 / 0.141 / 0.142 (1.7B / 8B / 14B); on the tuned stack +0.007 / +0.007 / +0.013 (14B CI [+0.005, +0.021]).
+  Robustness check (local/wb_check.py, CPU, three fold seeds): 14B +0.007 / +0.005 / -0.000; all three models together +0.003 / +0.001 / +0.002.
+  Verdict: real but small (~+0.004 on average) and seed-dependent; the Colab +0.013 was partly a lucky split. Not worth a 14B pass inside a 9 h submission notebook.

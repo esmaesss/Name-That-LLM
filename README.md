@@ -8,6 +8,8 @@ Kaggle competition [name-that-llm](https://www.kaggle.com/competitions/name-that
 3. **Free real-API data:** Google AI Studio free tier (`gen/gen_gemini.py`) + public Kaggle pools.
 4. **Honest validation:** specialists trained on external data only are tested on the untouched official train rows; prompt-grouped CV + prompt-level bootstrap CIs.
 
+**Roadmap:** see [`ROADMAP.md`](ROADMAP.md) for everything we tried, kept and dropped (with diagrams).
+
 ## Layout
 | path | what |
 |---|---|

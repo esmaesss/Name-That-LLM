@@ -163,3 +163,6 @@ On the tuned base our readers no longer hurt; NTL-11 is borderline positive. NTL
   Colab: alone 0.132 / 0.141 / 0.142 (1.7B / 8B / 14B); on the tuned stack +0.007 / +0.007 / +0.013 (14B CI [+0.005, +0.021]).
   Robustness check (local/wb_check.py, CPU, three fold seeds): 14B +0.007 / +0.005 / -0.000; all three models together +0.003 / +0.001 / +0.002.
   Verdict: real but small (~+0.004 on average) and seed-dependent; the Colab +0.013 was partly a lucky split. Not worth a 14B pass inside a 9 h submission notebook.
+- 2026-12-26 local/pair_specialists.py (CPU, nested): binary specialists for the most-confused pairs (char TF-IDF + 14B white-box + reader log-odds), applied only where the stack's top-2 is that pair, K and w chosen on inner folds.
+  Top pairs every fold: gemini-3.7-flash/3.8-flash, glm-5.3/glm-5.3-flash, claude-fable-5/glm-5.3. Stack 0.6965 → 0.7021 (+0.006, CI [-0.001, +0.012]); 4 of 5 folds up.
+  Borderline. The public 0.776 pipeline already runs paired/family ATLAS duels on the same pairs, so the gain on top of it is likely smaller.

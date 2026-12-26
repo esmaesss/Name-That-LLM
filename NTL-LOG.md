@@ -83,3 +83,92 @@ Pool rows ranked by p(own label) under a TF-IDF model trained on the other folds
 | 50% | 0.4275 | 0.4263 |
 | 30% | 0.3886 | 0.3912 |
 → Filtering by TF-IDF fidelity = random selection; amount of data dominates. NTL-09 (same A/B with a Qwen3-4B LoRA reader, 2×T4) running to confirm with a strong reader.
+
+### User's signature/style idea + math views (2026-12-18, CPU, pool-only training, honest on 2,699 official rows)
+Openings are real per-model signatures ("Behold the" ×5.7 opus-4-8, "Picture a" opus-5, "At dawn," gpt-5.6, "High above" gemini-3.6).
+| view (alone, chance 0.056) | BA |
+|---|---|
+| V0 TF-IDF | 0.473 |
+| V3 skeleton (function words + punctuation) | 0.378 |
+| V2 rhythm/richness (27 stats) | 0.270 (XGBoost 0.279, RF 0.276, LGBM 0.264) |
+| V5 per-model SVD subspace residual | 0.205 |
+| V1 openings/closings | 0.184 |
+| V4 zlib with per-model dictionary | 0.162 |
+| V6 Burrows' Delta | 0.117 |
+- Per-model gating (18 × 4 weights chosen on 4 folds): no gain for any view; per-class choices overfit.
+- One global weight: TF-IDF + rhythm via XGBoost 0.473 → 0.494 (+0.021, CI +0.011..+0.031, λ=0.3 in 5/5); LR +0.013, LGBM +0.018, RF +0.010.
+- On the strong 7-reader stack (0.666): rhythm adds nothing (best LGBM +0.003, CI −0.005..+0.011). LLM readers already see rhythm.
+Lesson: surface-style views are all functions of the same characters; they help a weak model but not LLM readers. Finer selective control needs more labelled rows, otherwise it overfits.
+
+### NTL-09 result (2026-12-19)
+Filtered vs random Qwen3-4B LoRA reader on unseen half B: 0.4922 vs 0.4907 (CI −0.018..+0.024): no difference. Pool-only reader on all rows 0.509; as an 8th stack member 0.6650 → 0.6624 (−0.003). Full write-up: docs/NTL-09.md.
+
+### Free fidelity check of our AI Studio Gemini generations (2026-12-19, local/fidelity_check.py)
+35 rows (24× 3.6, 11× 3.8; every 3.7 request was served as 3.8). vs 150 official passages per label:
+- em dash: official 0% of passages, ours 17% (3.6) / 9% (3.8) → same drift as forum #763835.
+- length: 3.6 ours 106 words median vs official 96; 3.8 equal (84).
+- pool-trained TF-IDF: official 3.6 recognised 69%, ours 42%; 3.8 ours 82% (n=11).
+→ Fresh Gemini output differs from the competition's; would need em-dash filtering. Google Cloud prepayment postponed.
+
+### Plan to silver (2026-12-19)
+Leaderboard: silver = top 517 ≥ 0.752 (681 teams ≥ 0.752, 94 ≥ 0.760); we are 0.751 (~700th). Safe silver needs ≈ 0.760.
+Research: every strong single reader is two-stage (pool → train.csv); 14B ≈ 0.66–0.68 LB, 27B 0.67 LB / 0.706 CV; Keanan (top 10, no paid data):
+diminishing returns from more pool, 3/4 of errors inside the right lab; #769677: GLM stage worth 0.048, additions rarely transfer.
+NTL-11: stage-2 5-fold fine-tune of the best NTL-10 arm on train.csv, same folds as stack_eval (auto-pushed when NTL-10 finishes).
+Next if good: Qwen3-14B QLoRA two-stage; add our 5-fold reader to the public 0.754 stack.
+
+### NTL-10 / NTL-11 / NTL-12 results (2026-12-19/20)
+- NTL-10 (3,400/label, pool only): ALL 0.5524, NOPROXY 0.5550 → +0.045 vs NTL-09 rand (2,000/label, 0.509). Proxy rows: no effect.
+- NTL-11 (stage 2 on train.csv, 5 folds, from NOPROXY): OOF BA 0.5631 (folds .552/.578/.556/.567/.563); vs pool-only CI [-0.007, +0.023].
+  Weakest: glm-5.3 0.25, glm-flash 0.35, fable 0.38, gemini-3.7 0.40, gpt-5.6-sol 0.41.
+- As 8th stack member: 0.6650 → 0.6561, CI [-0.018, +0.000] → does not help (right on 25% of stack errors, too correlated/weak).
+- NTL-12: 5-fold NTL-11 adapters averaged, submitted standalone (diagnostic).
+Conclusion: the 4B model is capacity-limited; stage 2 adds little. Next: Qwen3-14B QLoRA two-stage.
+- NTL-12 public LB 0.527 (CV 0.563): LB ≈ CV − 0.036.
+- NTL-13 (Qwen3-14B NF4 QLoRA, DDP 2×T4, pool only, 3,628 rows/label, 9.9 h): BA 0.5787 (4B same data 0.555).
+  As 8th stack member: 0.6650 → 0.6579, CI [-0.015, +0.002] → no gain. NTL-14 (stage 2, 5 folds) running.
+
+### Hybrid agent team + feature extraction (2026-12-20, local/hybrid_features.py, CPU)
+Base = 7-reader stack + GLM-likelihood agent (nested): 0.7098. 116 hand features in 4 groups (typo 20, rhythm 15, open 26, lex 55).
+Per-family XGBoost specialists (Claude/Gemini/GPT/GLM) read in-family base log-probs + chosen feature groups; a router picks,
+per family and on the 4 training folds, the feature groups and weight (margin 0.002 required).
+Result: router said "no" in 18 of 20 family×fold decisions; hybrid 0.7098, gain CI [-0.0015, +0.0015]. Not submitted.
+Lesson: on top of strong LLM readers, hand-made style features carry no extra evidence; the router correctly refuses them.
+
+### Stacking-layer tuning + hierarchical architecture (2026-12-21, CPU, nested OOF)
+local/stack_tuning.py (7 shared readers; all choices inside training folds):
+| variant | stack | CI vs LR C=0.1 | + GLM agent |
+|---|---|---|---|
+| V0 LR C=0.1 (old default) | 0.6657 | — | 0.7076 |
+| V1 standardize + tuned C (0.01 in 5/5 folds) | 0.6965 | [+0.018, +0.044] | 0.7413 |
+| V2 + per-reader temperature | 0.6958 | [+0.017, +0.043] | 0.7406 |
+| V3 + engineered features (entropy, margin, family masses, votes) | 0.7013 | [+0.023, +0.049] | 0.7373 |
+| V4 XGBoost stacker | 0.6813 | [+0.003, +0.029] | 0.7284 |
+| V5 LR+XGB blend | 0.6987 | [+0.019, +0.046] | 0.7406 |
+| V6 + per-class bias | 0.6943 | [+0.016, +0.042] | 0.7343 |
+Lesson: our default stacker was under-regularized; standardize + C=0.01 is the new offline base (0.6965 / 0.7413 with GLM).
+Caveat: sid's own pipeline already uses a tuned logistic stacker (public 0.727–0.732, CV 0.761), so this is a fix to OUR evaluator, not a new LB lever by itself.
+local/hier_stack.py: family router + per-family expert stackers: 0.6764 vs flat 0.6828 (CI [-0.020, +0.008]); mix flat+hier(XGB) 0.6891 (CI [+0.000, +0.012]). Hierarchy alone loses family accuracy (0.860 vs 0.878).
+local/reader_on_tuned.py (tuned base 0.6965): + NTL-10 0.6991 [-0.002, +0.007]; + NTL-11 0.7013 [-0.002, +0.011]; + NTL-13 0.6947 [-0.007, +0.003].
+On the tuned base our readers no longer hurt; NTL-11 is borderline positive. NTL-14 pending.
+- NTL-14 (Qwen3-14B stage 2 on train.csv, 5 folds, one process per fold after a v1 OOM): OOF BA 0.5909 (folds .585/.617/.609/.584/.559), vs stage 1 0.579.
+  On the tuned stack: 0.6965 → 0.6958, CI [-0.007, +0.005] → no gain. Conclusion: our 4B/14B readers (pool or two-stage) do not add evidence beyond the 7 public readers.
+- 2026-12-21 local/generative_nb.py: class-conditional NB (Multinomial/Complement, char1-5 and word1-2, trained on 54k pool rows only).
+  Alone 0.31–0.37. On the tuned stack: best +0.004 [-0.003, +0.010]; top-3 together +0.000. Generative n-gram evidence is already covered by the readers → no gain.
+- Leaderboard: NTL-17 (public lightningv08 0.756) = 0.756, rank ~194–373 (medal zone). NTL-15 (two 0.755 tweaks combined) = 0.746. NTL-16 = no score (likely a 9 h timeout; forum #770656 reports Kaggle model files mounted over NFS reading 5–11× slower on some sessions).
+- NTL-18 = kozykappa "LB 0.757" pinned to version 45 (0.756 base + Kimi probe 0.10→0.08; v46–49 are later untested experiments). Push blocked by the weekly 30 h GPU quota (used by NTL-13/14 training); a retry script pushes it when the quota resets, then submits after the run.
+  Lesson: keep ≥10 h of weekly GPU in reserve for submission runs.
+- 2026-12-26 White-box likelihood features (local/whitebox_local.py, run on Colab A100 since the user forbade heavy local jobs; colab/ntl_whitebox_colab.ipynb).
+  20 stats per passage (token log-prob quantiles, entropy, rank buckets, Fast-DetectGPT curvature) under Qwen3 base models.
+  Colab: alone 0.132 / 0.141 / 0.142 (1.7B / 8B / 14B); on the tuned stack +0.007 / +0.007 / +0.013 (14B CI [+0.005, +0.021]).
+  Robustness check (local/wb_check.py, CPU, three fold seeds): 14B +0.007 / +0.005 / -0.000; all three models together +0.003 / +0.001 / +0.002.
+  Verdict: real but small (~+0.004 on average) and seed-dependent; the Colab +0.013 was partly a lucky split. Not worth a 14B pass inside a 9 h submission notebook.
+- 2026-12-26 local/pair_specialists.py (CPU, nested): binary specialists for the most-confused pairs (char TF-IDF + 14B white-box + reader log-odds), applied only where the stack's top-2 is that pair, K and w chosen on inner folds.
+  Top pairs every fold: gemini-3.7-flash/3.8-flash, glm-5.3/glm-5.3-flash, claude-fable-5/glm-5.3. Stack 0.6965 → 0.7021 (+0.006, CI [-0.001, +0.012]); 4 of 5 folds up.
+  Borderline. The public 0.776 pipeline already runs paired/family ATLAS duels on the same pairs, so the gain on top of it is likely smaller.
+- 2026-12-26 Research (forum, 25–26 Dec): the 0.769–0.776 notebooks run 4 "Bi-Cluster" group readers (Phi-4, Qwen3-14B, Mistral-24B, Gemma-4-31B) with groups of 6 (ArtKoo: +0.008 offline, +0.001–0.002 LB). NTL-19 already has max_k 6 and all 4 readers.
+  Many runs finish COMPLETE without a score (timeouts; one report: 4 of 10 scored). Prompt-matched training data +0.02 for small models. New verified corpus: jamesweatherhead (12,209 passages, all 18 models).
+- local/bank_blend.py: the 4 readers' outputs on 6,486 unseen passages (aryanawasthiteykik/ntl-frozen-features; CSVs only, the dataset's scorer.py was not run).
+  Readers alone 0.748–0.760; the 0.776 notebook's reader blend 0.778. Grid-tuned weights: +0.005 / +0.001 on the two halves (noise).
+  A standardized LR stacker looked like +0.062, but the bank has only 12 of 18 classes. Fair 12-class comparison: +0.011, and a class-bias-only fit already gives +0.008.
+  So most of the gain is class-prior fitting to this bank's mix, which will not transfer to the 18-class hidden test. Reader-level stacking beyond priors ≈ +0.003 → not worth a submission.

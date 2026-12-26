@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Az veriden çok verim</title>
+<meta name="claude:search" content="Türkçe bir araştırma raporu: bir metni hangi büyük dil modelinin yazdığını bulma yarışmasında, bazı modeller için verinin az olduğu durumda insanların neler denediği. Metin için veri artırma, dengesiz sınıflar, yarı denetimli öğrenme, görüntü ve ses gibi metin dışı verilerde kullanılan teknikler, bunların metne uyarlanması ve yayınlanabilecek yeni fikirler; şemalar, grafikler ve kaynakçayla. Data augmentation, long-tail learning, few-shot learning, authorship attribution.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d8cfe0;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3a2a42;--panel:#24162b;--ok:#7fd1a8;--bad:#ff8f8f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--panel)}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.08;margin:0 0 16px}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.3vw,36px)}
+h3{font-size:18px;font-weight:600;margin:26px 0 8px}
+p,li{color:var(--soft);max-width:72ch}
+strong{color:var(--ink)}
+.lead{font-size:18px}
+.kicker{color:var(--rose);font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px;align-items:start}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:rgba(255,255,255,.02)}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p{margin:0;font-size:15px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;margin-bottom:8px;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mid{color:#f3c97a}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink);font-weight:600}
+td{color:var(--soft)}
+.scroll{overflow-x:auto}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l)": ";color:var(--ink);font-weight:600}}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--soft);margin-top:10px}
+svg{max-width:100%;height:auto;display:block}
+.refs{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;font-size:13.5px}
+.refs p{margin:4px 0;font-size:13.5px;max-width:none}
+.refs a,a{color:var(--rose)}
+.nav{display:flex;gap:18px;overflow-x:auto;border-block:1px solid var(--line);padding-block:12px;font-size:15px}
+.nav a{flex:none;color:var(--soft);text-decoration:none}
+.nav a:hover{color:var(--rose)}
+.bars{display:grid;gap:6px;margin-top:12px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:16px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--dusk)}
+.bar.low .t i{background:var(--rose)}
+.bar .v{font-variant-numeric:tabular-nums;text-align:right}
+.quote{border-left:2px solid var(--rose);padding-left:16px;margin:18px 0}
+.quote p{color:var(--ink);margin:0}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap grid2">
+<div>
+<div class="kicker">Name That LLM · araştırma notu · 18 Aralık 2026</div>
+<h1>Az veriden çok verim: metin sınıflandırmada veri kıtlığıyla nasıl başa çıkılır?</h1>
+<p class="lead">Bazı modellerden çok az örneğimiz var: <strong>qwen3.8-max</strong> için havuzda yalnızca 5.816 metin varken, gpt-5.6-luna için 38.751. Bu rapor, insanların şimdiye kadar bu tür sorunlara karşı neler denediğini, hangilerinin bizim işimizde çalıştığını ya da çalışmadığını, ve <strong>görüntü ve ses</strong> dünyasından metne taşıyabileceğimiz fikirleri anlatıyor.</p>
+<p>En önemli bulgu tek cümlede: <strong>bu yarışmada sınıf etiketi metnin içeriğinde değil, yüzeyinde (üslubunda) yaşar.</strong> Bu yüzden klasik metin artırma yöntemlerinin çoğu burada işe yaramaz, hatta zarar verir. Çalışan yöntemler üslubu koruyanlardır.</p>
+</div>
+<figure>
+<div class="kicker" style="color:var(--soft)">Havuzdaki metin sayısı, modele göre</div>
+<div class="bars" id="poolbars"></div>
+<figcaption>Open Pool'daki etiket dağılımı (478.404 satır). Pembe çubuklar 20 binin altındaki modeller. En az olanlar: qwen3.8-max ve gemini-3.7-flash. Kaynak: kendi sayımımız, <code>ntl_open_pool.parquet</code>.</figcaption>
+</figure>
+</div>
+</section>
+
+<nav class="band" style="padding-block:0"><div class="wrap nav">
+<a href="#neden">1 · Neden zor</a><a href="#biz">2 · Bizim deneyler</a><a href="#forum">3 · Yarışma forumu</a><a href="#metin">4 · Metin yöntemleri</a><a href="#dengesiz">5 · Dengesiz sınıflar</a><a href="#yari">6 · Etiketsiz veri</a><a href="#diger">7 · Görüntü ve sesten dersler</a><a href="#fikir">8 · Yeni fikirler</a><a href="#plan">9 · Plan</a>
+</div></nav>
+
+<section class="band" id="neden">
+<div class="wrap grid2">
+<div>
+<h2>1 · Neden bu iş, sıradan metin sınıflandırmasından farklı?</h2>
+<p>Duygu analizi gibi bir görevde etiket <strong>anlamda</strong> yaşar: "bu film harikaydı" cümlesini "bu film mükemmeldi" diye değiştirirsen etiket (olumlu) değişmez. Bu yüzden eş anlamlı kelime değiştirme ya da başka dile çevirip geri çevirme gibi yöntemler orada yeni örnek üretir.</p>
+<p>Bizim görevde ise etiket, metni <strong>kimin</strong> yazdığı. Bu bilgi kelime seçiminde, noktalamada, cümle ritminde, hatta tire (—) kullanımında saklı. Aynı anlamı başka kelimelerle yazmak, metni <strong>başka bir yazarın</strong> metnine çevirir. Etiket bozulur.</p>
+<div class="quote"><p>Kural: bir artırma yöntemi ancak <strong>üslubu bozmadan</strong> çeşitlilik ekliyorsa kullanılabilir.</p></div>
+</div>
+<figure>
+<svg viewBox="0 0 560 300" role="img" aria-label="Duygu analizinde eş anlamlı değiştirme etiketi korur; yazar tespitinde ise etiketi bozar.">
+<g font-family="Inter,sans-serif" font-size="13" fill="#fff">
+<text x="10" y="22" fill="#d8cfe0" font-size="12">DUYGU ANALİZİ · etiket anlamda</text>
+<rect x="10" y="34" width="200" height="54" rx="8" fill="#24162b" stroke="#8f7aa8"/><text x="22" y="58">"Film harikaydı"</text><text x="22" y="76" fill="#7fd1a8" font-size="12">etiket: olumlu</text>
+<rect x="340" y="34" width="210" height="54" rx="8" fill="#24162b" stroke="#8f7aa8"/><text x="352" y="58">"Film mükemmeldi"</text><text x="352" y="76" fill="#7fd1a8" font-size="12">etiket: olumlu ✓ korunur</text>
+<line x1="210" y1="61" x2="336" y2="61" stroke="#d8cfe0" marker-end="url(#a)"/><text x="273" y="53" text-anchor="middle" fill="#d8cfe0" font-size="11">eş anlamlı</text>
+<text x="10" y="148" fill="#d8cfe0" font-size="12">YAZAR TESPİTİ · etiket üslupta</text>
+<rect x="10" y="160" width="200" height="74" rx="8" fill="#24162b" stroke="#8f7aa8"/><text x="22" y="184">"…bu, aslında — kısaca —</text><text x="22" y="202">önemli bir fark."</text><text x="22" y="222" fill="#7fd1a8" font-size="12">yazar: Model A</text>
+<rect x="340" y="160" width="210" height="74" rx="8" fill="#3a1f33" stroke="#ff8fa3"/><text x="352" y="184">"…bu, gerçekte, özetle,</text><text x="352" y="202">kayda değer bir fark."</text><text x="352" y="222" fill="#ff8f8f" font-size="12">yazar: artık belirsiz ✗</text>
+<line x1="210" y1="197" x2="336" y2="197" stroke="#ff8fa3" marker-end="url(#a)"/><text x="273" y="189" text-anchor="middle" fill="#ff8fa3" font-size="11">eş anlamlı</text>
+<text x="280" y="280" text-anchor="middle" fill="#d8cfe0" font-size="12">Kelime seçimi ve noktalama, yazarın parmak izidir.</text>
+</g>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d8cfe0"/></marker></defs>
+</svg>
+<figcaption>Şekil 1 · Aynı işlem iki görevde zıt sonuç verir. Bu yüzden literatürdeki metin artırma yöntemlerini olduğu gibi alamayız.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="biz">
+<div class="wrap">
+<h2>2 · Bizim deneylerimiz neyi gösterdi?</h2>
+<p>Hepsi dürüst ölçüm: modeller test ettikleri metinleri (ve aynı soruya verilmiş cevapları) eğitimde hiç görmedi. Skorlar 18 sınıf üzerinden <em>dengeli doğruluk</em> (balanced accuracy).</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Deneme</th><th>Sonuç</th><th>Ders</th></tr></thead>
+<tbody>
+<tr><td data-l="Deneme">Model başına 3 bin yerine 8 bin havuz metni</td><td data-l="Sonuç" class="ok"><strong>+0.034</strong> (kesin)</td><td data-l="Ders">Veri miktarı en büyük kaldıraç.</td></tr>
+<tr><td data-l="Deneme">Havuzun kalite ağırlıklarını kullanmadan örnekleme</td><td data-l="Sonuç" class="bad">−0.033 (kesin)</td><td data-l="Ders">Hangi satırların güvenilir olduğu bilgisi değerli.</td></tr>
+<tr><td data-l="Deneme">Resmi metinlere "en çok benzeyen" satırları seçmek (filtre)</td><td data-l="Sonuç">≈ 0 (rastgele seçimle aynı)</td><td data-l="Ders">Kesip atmak çeşitliliği öldürüyor.</td></tr>
+<tr><td data-l="Deneme">Proxy ile üretilmiş satırlar olmadan</td><td data-l="Sonuç" class="mid">+0.011 (sınırda)</td><td data-l="Ders">Bazı kaynaklar test verisine daha az benziyor olabilir.</td></tr>
+<tr><td data-l="Deneme">Uzunluk eşleme, her sorudan tek satır, kaynak sınırı</td><td data-l="Sonuç">≈ 0</td><td data-l="Ders">Bu tür çeşitlilik ayarları yetmiyor.</td></tr>
+<tr><td data-l="Deneme">Gemini için uzman ajan, güçlü okuyucuların üstüne</td><td data-l="Sonuç">+0.003 (belirsiz)</td><td data-l="Ders">Ajan, okuyucuların bilmediği bir şey getirmeli.</td></tr>
+<tr><td data-l="Deneme">GLM olasılık ajanı, güçlü okuyucuların üstüne</td><td data-l="Sonuç" class="ok"><strong>+0.042</strong> (kesin)</td><td data-l="Ders">Yeni türde bilgi, en güçlü katkı.</td></tr>
+</tbody></table></div>
+<div class="refs"><p>Kaynaklar: kendi deneylerimiz. <code>local/arm_screen.py</code>, <code>local/filter_test.py</code>, <code>local/stack_eval.py</code>; ayrıntılar <code>NTL-LOG.md</code> içinde.</p></div>
+</div>
+</section>
+
+<section class="band" id="forum">
+<div class="wrap">
+<h2>3 · Bu yarışmada başkaları ne denedi?</h2>
+<div class="cards">
+<div class="card"><span class="tag bad">işe yaramadı</span><h4>Test metinlerine sahte etiket (pseudo-label)</h4><p>Metinler kendiliğinden <strong>modele göre değil, soruya göre</strong> kümeleniyor (uyum skoru 0.99). Etiketsiz test verisi bu yüzden yeni bilgi taşımıyor; deneyen kişi kazanç göremedi.</p></div>
+<div class="card"><span class="tag bad">işe yaramadı</span><h4>8.748 yeni Gemini 3.7 / 3.8 metni (Vertex AI)</h4><p>Taze üretilen metinler, yarışmanın metinlerinden farklı: daha çok tire (—) kullanıyor, uzunluk farkı ters. 3.7 ile 3.8'i ayıran özel model yalnızca AUC 0.68'e ulaştı ve güçlü yığına hiçbir şey eklemedi. <strong>Yarın Google Cloud ile üreteceğimiz veriler için önemli bir uyarı.</strong></p></div>
+<div class="card"><span class="tag bad">LB'de çöktü</span><h4>Test metinlerini soruya göre gruplayıp eşleştirme</h4><p>Doğrulamada +0.10, liderlik tablosunda 0.000 ya da −0.027. Test setinde her sorunun 18 cevabı yok gibi görünüyor.</p></div>
+<div class="card"><span class="tag ok">işe yaradı</span><h4>Ücretsiz verilerle ilk 10</h4><p>İlk 10'daki bir katılımcı hiç ücretli üretim yapmadığını söylüyor (kamuya açık havuzlar kullanılabilir). Yani kazanmak yalnızca para harcamakla ilgili değil.</p></div>
+<div class="card"><span class="tag ok">işe yaradı</span><h4>Daha güçlü okuyucu</h4><p>Kamuya açık en iyi notebook 0.744'ten 0.754'e tek bir şeyle çıktı: 27 milyar parametrelik bir Qwen okuyucu.</p></div>
+<div class="card"><span class="tag mid">karışık</span><h4>Kendi LoRA modellerini eklemek</h4><p>Bir ekip 17 gönderim denedi: doğrulamada yardım eden üyeler liderlik tablosunda zarar verdi. Doğrulama ile LB arasındaki fark gerçek.</p></div>
+</div>
+<div class="refs">
+<p>Kaynaklar (Kaggle forumu, Name That LLM):
+<a href="https://www.kaggle.com/competitions/name-that-llm/discussion/765465">#765465 Sahte etiketleme neden işe yaramadı</a> ·
+<a href="https://www.kaggle.com/competitions/name-that-llm/discussion/763835">#763835 8.748 Gemini 3.7/3.8 metni (Vertex AI)</a> ·
+<a href="https://www.kaggle.com/competitions/name-that-llm/discussion/767025">#767025 Gruplama: +0.10 CV → 0 LB</a> ·
+<a href="https://www.kaggle.com/competitions/name-that-llm/discussion/769262">#769262 Gruplama LB'de −0.027</a> ·
+<a href="https://www.kaggle.com/competitions/name-that-llm/discussion/749447">#749447 Ücretli veri olmadan ilk 10</a> ·
+<a href="https://www.kaggle.com/competitions/name-that-llm/discussion/768433">#768433 CV'de yardım edip LB'de zarar veren LoRA'lar</a> ·
+<a href="https://www.kaggle.com/code/areebbb/0-752-every-model-leaves-a-fingerprint">0.752/0.754 notebook'u</a></p>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="metin">
+<div class="wrap">
+<h2>4 · Metin için klasik veri artırma yöntemleri</h2>
+<p>Literatür bu yöntemleri dört aileye ayırıyor. Tablodaki son sütun, yöntemin <strong>bizim görevimizde</strong> üslubu koruyup korumadığı.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Yöntem</th><th>Nasıl çalışır?</th><th>Üslubu korur mu?</th></tr></thead>
+<tbody>
+<tr><td data-l="Yöntem"><strong>EDA</strong> (Kolay Veri Artırma)</td><td data-l="Nasıl">Eş anlamlı koyma, rastgele kelime ekleme, yer değiştirme, silme</td><td data-l="Korur mu" class="bad">Hayır: kelime seçimi parmak izinin kendisi</td></tr>
+<tr><td data-l="Yöntem"><strong>Geri çeviri</strong></td><td data-l="Nasıl">Başka dile çevirip geri çevirme</td><td data-l="Korur mu" class="bad">Hayır: metni çeviri modelinin üslubuyla yeniden yazar</td></tr>
+<tr><td data-l="Yöntem"><strong>Bağlamsal değiştirme</strong></td><td data-l="Nasıl">Bir dil modeli bazı kelimeleri tahmin edip değiştirir</td><td data-l="Korur mu" class="bad">Hayır: o dil modelinin parmak izini ekler</td></tr>
+<tr><td data-l="Yöntem"><strong>Gizli uzayda karıştırma</strong> (TMix / MixText)</td><td data-l="Nasıl">İki metnin, modelin içindeki ara temsillerini karıştırır; etiketleri de aynı oranda</td><td data-l="Korur mu" class="ok">Kısmen: metne dokunmaz, sınırları yumuşatır</td></tr>
+<tr><td data-l="Yöntem"><strong>Kırpma / pencere</strong></td><td data-l="Nasıl">Uzun metinden daha kısa parçalar almak</td><td data-l="Korur mu" class="ok">Evet: aynı yazarın gerçek cümleleri kalır</td></tr>
+<tr><td data-l="Yöntem"><strong>Dil modeliyle yeni örnek üretme</strong></td><td data-l="Nasıl">Bir LLM'e yeni metin yazdırmak</td><td data-l="Korur mu" class="mid">Yalnızca <strong>aynı modelle</strong> üretilirse. Bizim API ile üretimimiz tam olarak bu.</td></tr>
+</tbody></table></div>
+<div class="refs">
+<p>Kaynaklar:
+<a href="https://arxiv.org/abs/1901.11196">Wei &amp; Zou (2019), EDA</a> ·
+<a href="https://arxiv.org/abs/2107.03158">Bayer vd., metin sınıflandırma için veri artırma taraması</a> ·
+<a href="https://link.springer.com/article/10.1007/s10462-025-11405-5">LLM tabanlı metin artırma taraması (Springer, 2025)</a> ·
+<a href="https://arxiv.org/abs/2004.12239">Chen vd. (2020), MixText / TMix</a> ·
+<a href="https://arxiv.org/abs/2209.05297">Chen vd. (2022), DoubleMix</a> ·
+<a href="https://arxiv.org/abs/2010.12309">Hedderich vd., az kaynaklı NLP taraması</a></p>
+</div>
+</div>
+</section>
+
+<section class="band" id="dengesiz">
+<div class="wrap grid2">
+<div>
+<h2>5 · Dengesiz sınıflar: azınlığı ezdirmemek</h2>
+<p>Bir sınıftan 38 bin, diğerinden 5 bin örnek varsa model "çok olanı" tahmin etmeye eğilir. Görüntü tanımada bu soruna <em>uzun kuyruk</em> (long-tail) deniyor ve iyi çalışan çözümler var:</p>
+<ul>
+<li><strong>Logit düzeltme:</strong> eğitimden sonra her sınıfın skorundan, o sınıfın eğitimdeki sıklığının logaritmasını çıkarmak. Tek satırlık bir işlem, ve istatistiksel olarak temelli.</li>
+<li><strong>Dengeli softmax:</strong> aynı düzeltmeyi kaybın (loss) içine koymak.</li>
+<li><strong>LDAM:</strong> az olan sınıflara daha geniş bir "güvenlik payı" (margin) vermek.</li>
+<li><strong>Ayrıştırma (decoupling):</strong> önce temsili tüm veriyle öğrenmek, sonra yalnızca son katmanı <strong>dengeli</strong> veriyle yeniden eğitmek.</li>
+<li><strong>Focal loss:</strong> kolay örneklerin ağırlığını azaltıp zorlara odaklanmak.</li>
+</ul>
+<p><strong>Bizdeki karşılığı:</strong> NTL-04'teki "sınıf başına sapma kalibrasyonu" aslında bir tür logit düzeltmesiydi ve Gemini 3.7'nin tanınma oranını 0.21'den 0.53'e çıkardı.</p>
+</div>
+<figure>
+<svg viewBox="0 0 520 300" role="img" aria-label="Logit düzeltme: az görülen sınıfın skoruna sıklığına göre bir ek yapılır ve karar sınırı kayar.">
+<g font-family="Inter,sans-serif" font-size="12" fill="#fff">
+<text x="10" y="20" fill="#d8cfe0">Düzeltmeden önce</text>
+<rect x="20" y="34" width="210" height="26" rx="4" fill="#8f7aa8"/><text x="28" y="52">gpt-5.6-luna (çok veri) · 0.48</text>
+<rect x="20" y="66" width="160" height="26" rx="4" fill="#3a2a42" stroke="#ff8fa3"/><text x="28" y="84">qwen3.8-max (az veri) · 0.37</text>
+<text x="240" y="66" fill="#ff8f8f">→ yanlış: luna</text>
+<text x="10" y="150" fill="#d8cfe0">Sıklığa göre düzeltmeden sonra</text>
+<rect x="20" y="164" width="150" height="26" rx="4" fill="#8f7aa8"/><text x="28" y="182">luna · 0.48 − log(sıklık)</text>
+<rect x="20" y="196" width="230" height="26" rx="4" fill="#ff8fa3"/><text x="28" y="214" fill="#1a0f1f">qwen3.8-max · 0.37 + düzeltme</text>
+<text x="262" y="214" fill="#7fd1a8">→ doğru: qwen</text>
+<text x="10" y="268" fill="#d8cfe0">Model, az gördüğü sınıfı "unutmamaya" zorlanır.</text>
+</g>
+</svg>
+<figcaption>Şekil 2 · Logit düzeltmenin fikri. Sayılar temsili.</figcaption>
+</figure>
+</div>
+<div class="wrap refs">
+<p>Kaynaklar:
+<a href="https://arxiv.org/abs/2007.07314">Menon vd. (2021), Logit Adjustment</a> ·
+<a href="https://arxiv.org/abs/2007.10740">Ren vd. (2020), Balanced Softmax</a> ·
+<a href="https://arxiv.org/abs/1906.07413">Cao vd. (2019), LDAM</a> ·
+<a href="https://arxiv.org/abs/1910.09217">Kang vd. (2020), Decoupling</a> ·
+<a href="https://arxiv.org/abs/1708.02002">Lin vd. (2017), Focal Loss</a> ·
+<a href="https://arxiv.org/abs/2403.00250">Lu vd. (2024), sınıflandırıcıyı yeniden eğitmeyi yeniden düşünmek</a></p>
+</div>
+</section>
+
+<section class="band alt" id="yari">
+<div class="wrap">
+<h2>6 · Etiketsiz veriden ve büyük modelden öğrenmek</h2>
+<div class="cards">
+<div class="card"><span class="tag mid">bizde zayıf</span><h4>Sahte etiketleme ve tutarlılık (UDA, FixMatch)</h4><p>Model etiketsiz verideki emin olduğu tahminleri etiket gibi kullanır; tutarlılık yöntemleri ise aynı örneğin iki farklı versiyonuna aynı tahmini vermesini ister. <strong>Bizde sorun:</strong> etiketsiz metinler soruya göre kümeleniyor, ve üslubu koruyan bir "farklı versiyon" üretmek zor.</p></div>
+<div class="card"><span class="tag ok">umut verici</span><h4>Bilgi damıtma (öğretmen → öğrenci)</h4><p>Büyük ve güçlü bir modelin (öğretmen) olasılık çıktıları, küçük modele (öğrenci) "yumuşak etiket" olarak verilir. Noisy Student'ta öğrenci gürültüyle eğitilip sonra öğretmen olur. <strong>Bizde:</strong> 7 okuyuculu güçlü yığın, havuz satırlarını yeniden etiketleyip yanlış etiketli satırları yakalayabilir (örneğin 3.8'e yönlendirilmiş "3.7" metinleri).</p></div>
+<div class="card"><span class="tag ok">umut verici</span><h4>Az örnekle zıtlık öğrenmesi (SetFit)</h4><p>Model önce "bu iki metin aynı sınıftan mı?" sorusuyla eğitilir. 100 örnekten binlerce çift çıkar. <strong>Bizde:</strong> <em>aynı soruya verilmiş iki farklı modelin cevabı</em> mükemmel bir çift; konu sabit, yalnızca üslup farklı.</p></div>
+</div>
+<div class="refs">
+<p>Kaynaklar:
+<a href="https://arxiv.org/abs/1904.12848">Xie vd. (2020), UDA</a> ·
+<a href="https://arxiv.org/abs/2001.07685">Sohn vd. (2020), FixMatch</a> ·
+<a href="https://arxiv.org/abs/1503.02531">Hinton vd. (2015), Knowledge Distillation</a> ·
+<a href="https://arxiv.org/abs/1911.04252">Xie vd. (2020), Noisy Student</a> ·
+<a href="https://arxiv.org/abs/2209.11055">Tunstall vd. (2022), SetFit</a> ·
+<a href="https://www.kaggle.com/competitions/name-that-llm/discussion/765465">Forum #765465</a></p>
+</div>
+</div>
+</section>
+
+<section class="band" id="diger">
+<div class="wrap">
+<h2>7 · Görüntü ve sesten dersler: metne nasıl uyarlanır?</h2>
+<p>Görüntü ve ses alanında, azınlık sınıfları ve az veri için çok olgun teknikler var. Asıl fikir hepsinde aynı: <strong>etiketi bozmadan girdiyi değiştirmek.</strong> Görüntüde "kedi" kırpılsa da kedidir. Bizdeki karşılığı ise "üslup".</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Görüntü / ses tekniği</th><th>Orada ne yapıyor?</th><th>Metne uyarlanmış hali</th><th>Uygunluk</th></tr></thead>
+<tbody>
+<tr><td data-l="Teknik"><strong>Rastgele kırpma</strong></td><td data-l="Orada">Resmin bir parçasını almak</td><td data-l="Metinde">Metnin ardışık cümlelerinden bir pencere almak (40–275 kelime aralığında)</td><td data-l="Uygunluk" class="ok">Yüksek: kısa metinlerdeki zayıflığa doğrudan ilaç</td></tr>
+<tr><td data-l="Teknik"><strong>Cutout</strong></td><td data-l="Orada">Resimde bir kareyi siyaha boyamak</td><td data-l="Metinde">Bir cümleyi veya kelime dizisini silmek</td><td data-l="Uygunluk" class="mid">Orta: başlangıç ve bitiş cümleleri çok bilgi taşıyor</td></tr>
+<tr><td data-l="Teknik"><strong>Mixup</strong></td><td data-l="Orada">İki resmi ve etiketlerini karıştırmak</td><td data-l="Metinde">Modelin içinde iki metnin temsilini karıştırmak (TMix), <strong>yalnızca kardeş modeller arasında</strong></td><td data-l="Uygunluk" class="ok">Yüksek: zor sınırlarda örnek üretir</td></tr>
+<tr><td data-l="Teknik"><strong>CutMix</strong></td><td data-l="Orada">Bir resmin parçasını diğerine yapıştırmak</td><td data-l="Metinde">İki modelin metninden cümle birleştirmek</td><td data-l="Uygunluk" class="bad">Düşük: gerçek test metni hiç böyle değil</td></tr>
+<tr><td data-l="Teknik"><strong>SpecAugment</strong> (ses)</td><td data-l="Orada">Frekans ve zaman bantlarını maskelemek</td><td data-l="Metinde">Modelin içinde bazı özellik boyutlarını maskelemek (dropout benzeri)</td><td data-l="Uygunluk" class="mid">Orta: zaten LoRA dropout yapıyoruz</td></tr>
+<tr><td data-l="Teknik"><strong>SMOTE</strong> (tablo verisi)</td><td data-l="Orada">Azınlık örnekleri arasında yeni noktalar üretmek</td><td data-l="Metinde">Gömme (embedding) uzayında az olan modelin örnekleri arasında yeni noktalar</td><td data-l="Uygunluk" class="mid">Orta: yalnızca son katmanı eğitirken</td></tr>
+<tr><td data-l="Teknik"><strong>Test anında artırma (TTA)</strong></td><td data-l="Orada">Testte resmin birkaç versiyonunun ortalaması</td><td data-l="Metinde">Test metninin birkaç penceresinin tahmin ortalaması</td><td data-l="Uygunluk" class="ok">Yüksek: ucuz, eğitim gerektirmez</td></tr>
+<tr><td data-l="Teknik"><strong>Alan uyarlama</strong> (DANN, önem ağırlıkları)</td><td data-l="Orada">Simülasyon resimlerinden gerçek resimlere geçmek</td><td data-l="Metinde">Havuz metninden yarışma metnine geçmek: satırları atmak yerine <strong>ağırlıklandırmak</strong></td><td data-l="Uygunluk" class="ok">Yüksek: filtrenin başarısızlığına doğrudan cevap</td></tr>
+</tbody></table></div>
+<div class="refs">
+<p>Kaynaklar:
+<a href="https://arxiv.org/abs/1708.04552">DeVries &amp; Taylor (2017), Cutout</a> ·
+<a href="https://arxiv.org/abs/1710.09412">Zhang vd. (2018), mixup</a> ·
+<a href="https://arxiv.org/abs/1905.04899">Yun vd. (2019), CutMix</a> ·
+<a href="https://arxiv.org/abs/1904.08779">Park vd. (2019), SpecAugment</a> ·
+<a href="https://arxiv.org/abs/1106.1813">Chawla vd. (2002), SMOTE</a> ·
+<a href="https://arxiv.org/abs/1505.07818">Ganin vd. (2016), alan uyarlama (DANN)</a> ·
+<a href="https://www.sciencedirect.com/science/article/pii/S0378375800001154">Shimodaira (2000), dağılım kaymasında önem ağırlıkları</a> ·
+<a href="https://arxiv.org/abs/2012.02909">Wang vd., damıtmada iyi bir artırma nedir?</a></p>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="fikir">
+<div class="wrap">
+<h2>8 · Yayınlanabilecek yeni fikirler</h2>
+<p>Literatürde LLM yazar tespiti için veri artırmayı doğrudan inceleyen bir çalışma bulamadım. Taramalar bunu yalnızca "gelecek çalışma" olarak anıyor. Bu, gerçek bir boşluk demek. Aşağıdaki fikirler hem yarışmaya hem bir makaleye aday:</p>
+<figure style="margin:20px 0">
+<svg viewBox="0 0 900 250" role="img" aria-label="Önerilen akış: havuz verisi önem ağırlıklarıyla ağırlıklandırılır, öğretmen yığın tarafından yeniden etiketlenir, üslubu koruyan pencerelerle artırılır, aynı soru çiftleriyle zıtlık öğrenmesi yapılır, sonra logit düzeltmesiyle dengelenir.">
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d8cfe0"/></marker></defs>
+<g font-family="Inter,sans-serif" font-size="13" fill="#fff">
+<rect x="10" y="90" width="120" height="70" rx="8" fill="#24162b" stroke="#8f7aa8"/><text x="70" y="120" text-anchor="middle">Havuz</text><text x="70" y="138" text-anchor="middle" fill="#d8cfe0" font-size="11">478 bin metin</text>
+<rect x="165" y="90" width="130" height="70" rx="8" fill="#24162b" stroke="#ff8fa3"/><text x="230" y="115" text-anchor="middle">① Ağırlıklandır</text><text x="230" y="133" text-anchor="middle" fill="#d8cfe0" font-size="11">atmadan, yarışmaya</text><text x="230" y="147" text-anchor="middle" fill="#d8cfe0" font-size="11">benzerliğe göre</text>
+<rect x="330" y="90" width="130" height="70" rx="8" fill="#24162b" stroke="#ff8fa3"/><text x="395" y="115" text-anchor="middle">② Öğretmen</text><text x="395" y="133" text-anchor="middle" fill="#d8cfe0" font-size="11">güçlü yığın, yumuşak</text><text x="395" y="147" text-anchor="middle" fill="#d8cfe0" font-size="11">etiket ve temizlik</text>
+<rect x="495" y="90" width="130" height="70" rx="8" fill="#24162b" stroke="#ff8fa3"/><text x="560" y="115" text-anchor="middle">③ Üslup korur</text><text x="560" y="133" text-anchor="middle" fill="#d8cfe0" font-size="11">pencere kırpma +</text><text x="560" y="147" text-anchor="middle" fill="#d8cfe0" font-size="11">kardeş-içi mixup</text>
+<rect x="660" y="90" width="110" height="70" rx="8" fill="#24162b" stroke="#ff8fa3"/><text x="715" y="115" text-anchor="middle">④ Zıtlık</text><text x="715" y="133" text-anchor="middle" fill="#d8cfe0" font-size="11">aynı soru,</text><text x="715" y="147" text-anchor="middle" fill="#d8cfe0" font-size="11">farklı model</text>
+<rect x="800" y="90" width="90" height="70" rx="35" fill="#ff8fa3"/><text x="845" y="122" text-anchor="middle" fill="#1a0f1f" font-weight="600">⑤ Logit</text><text x="845" y="139" text-anchor="middle" fill="#1a0f1f" font-size="11">düzeltme</text>
+<g stroke="#d8cfe0"><line x1="130" y1="125" x2="161" y2="125" marker-end="url(#b)"/><line x1="295" y1="125" x2="326" y2="125" marker-end="url(#b)"/><line x1="460" y1="125" x2="491" y2="125" marker-end="url(#b)"/><line x1="625" y1="125" x2="656" y2="125" marker-end="url(#b)"/><line x1="770" y1="125" x2="796" y2="125" marker-end="url(#b)"/></g>
+<text x="450" y="215" text-anchor="middle" fill="#d8cfe0" font-size="12">Her adım ayrı bir "kol" olarak önce işlemcide taranır; yalnızca kazananlar GPU'ya gider.</text>
+</g>
+</svg>
+<figcaption>Şekil 3 · Önerilen "üslubu koruyan veri hattı". Her kutu ayrı ayrı ölçülebilir; makale de tam olarak bu ölçümleri anlatır.</figcaption>
+</figure>
+<div class="cards">
+<div class="card"><h4>① Atmak yerine ağırlıklandırmak</h4><p>Filtremiz, satırları kesip attığı için çeşitliliği kaybetti. Klasik "dağılım kayması" çözümü her satıra <code>p(yarışma) / p(havuz)</code> oranında ağırlık vermek. Hiçbir satır kaybolmaz, ama yarışmaya benzeyenler daha çok sayılır.</p></div>
+<div class="card"><h4>② Öğretmen yığınla etiket temizliği</h4><p>Havuzda bazı etiketler yanlış (örneğin Google'ın 3.7 isteklerini 3.8'e yönlendirmesi). 7 okuyuculu yığının "bu metin %90 başka bir modele ait" dediği satırları ya düşürmek ya da yumuşak etiketle eğitmek.</p></div>
+<div class="card"><h4>③ Üslubu koruyan artırma</h4><p>Pencere kırpma (kısa metin zayıflığına karşı) ve <strong>yalnızca kardeş modeller arasında</strong> gizli uzayda mixup. Kardeşler arası karışım, tam da en zor karar sınırlarında yeni örnek üretir. Literatürde bu kısıtlı haliyle bir örnek bulamadım.</p></div>
+<div class="card"><h4>④ Aynı soru, farklı yazar: zıtlık öğrenmesi</h4><p>Havuzdaki aynı soruya verilmiş cevaplar, "konuyu sabitleyip yalnızca üslubu değiştiren" doğal deney çiftleri. Model, aynı sorunun iki cevabı arasındaki farkı öğrenir; konuya değil üsluba bakmaya zorlanır. Forum, kümelerin soruyu takip ettiğini gösterdi. Bu fikir o sorunu bir avantaja çeviriyor.</p></div>
+<div class="card"><h4>⑤ Logit düzeltme</h4><p>Havuzun etiket dağılımı dengesiz, testinki muhtemelen dengeli. Eğitim sonrası tek satırlık bir düzeltmeyle qwen3.8-max gibi az temsil edilen sınıfların ezilmesini önlemek.</p></div>
+<div class="card"><h4>Makale önerisi</h4><p><strong>"Etiket yüzeyde yaşadığında: LLM yazar tespiti için üslubu koruyan veri artırma"</strong>. Klasik artırmaların bu görevde etiketi neden bozduğunu ölçen, ve ①–⑤'i aynı dürüst protokolle karşılaştıran bir çalışma. Elimizdeki yarışma verisi, ölçüm araçları ve negatif sonuçlar zaten bunun yarısı.</p></div>
+</div>
+<div class="refs">
+<p>Kaynaklar:
+<a href="https://dl.acm.org/doi/pdf/10.1145/3715073.3715076">Yapay zeka çağında yazar tespiti taraması (ACM)</a>: sentetik veriyle artırmayı gelecek yön olarak anıyor ·
+<a href="https://arxiv.org/abs/2508.01656">Çok dilli makine metninde yazar tespiti (ACL 2026)</a> ·
+<a href="https://arxiv.org/abs/2501.16029">FDLLM: kara kutu LLM parmak izi</a> ·
+<a href="https://arxiv.org/abs/2405.14057">LLM'ler parmak izi bırakır</a> ·
+<a href="https://arxiv.org/abs/2610.28434">Çok çözünürlüklü LLM parmak izi: yakın akraba modeller</a> ·
+<a href="https://arxiv.org/abs/2401.12070">Hans vd. (2024), Binoculars</a> ·
+<a href="https://arxiv.org/abs/2301.11305">Mitchell vd. (2023), DetectGPT</a></p>
+</div>
+</div>
+</section>
+
+<section class="band" id="plan">
+<div class="wrap grid2">
+<div>
+<h2>9 · Önerilen sıra</h2>
+<p>Kuralımız aynı: önce işlemcide ucuz tarama, sonra GPU'da yalnızca kazananlar.</p>
+<ol>
+<li><strong>İşlemcide, bu hafta:</strong> pencere kırpma, önem ağırlıkları, öğretmen yığınla etiket temizliği, logit düzeltme. Her biri ayrı bir kol, ve TF-IDF ile dakikalar içinde ölçülür.</li>
+<li><strong>GPU'da, NTL-10:</strong> taramayı kazanan iki kol, Qwen okuyucuyla.</li>
+<li><strong>GPU'da, sonra:</strong> aynı soru çiftleriyle zıtlık öğrenmesi ve kardeş-içi mixup (biraz daha fazla kod gerekiyor).</li>
+<li><strong>Yeni veri (Google Cloud):</strong> forumdaki uyarıya göre önce taze metinlerin yarışma metinlerine benzeyip benzemediğini ölçmek (tire oranı, uzunluk), sonra büyük üretime geçmek.</li>
+</ol>
+</div>
+<div>
+<h2>Senin için sorular</h2>
+<p>Fikir vermek istersen en çok işe yarayacak olanlar:</p>
+<ul>
+<li>Pencere kırpmada parçalar <strong>baştan</strong> mı, <strong>rastgele</strong> mi alınsın? Bir LLM'in ilk cümlesi çok karakteristik.</li>
+<li>Makale fikri ilgini çekiyorsa: hangi soruya odaklanalım? "Klasik artırma neden bozar?" mı, yoksa "hangisi çalışır?" mı?</li>
+<li>Başka bir alandan (müzik, el yazısı, imza tanıma…) bildiğin ve "etiket yüzeyde" olan bir problem var mı? Oradaki çözümler doğrudan uyarlanabilir.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer class="band alt"><div class="wrap"><p style="font-size:14px">Name That LLM · <code>model-agents</code> dalı. Sayılar 17–18 Aralık 2026'daki yerel ve Kaggle deneylerinden. Literatür bağlantıları arXiv, ACL Anthology, ACM ve Kaggle forumundan.</p></div></footer>
+
+<script>
+{
+const d=[["gpt-5.6-luna",38751],["gpt-5.6-terra",35942],["claude-sonnet-5",34452],["gpt-5.6-sol",32921],["claude-opus-4-8",32375],["gemini-3.8-flash",31248],["claude-fable-5",31147],["gpt-6-astra",30964],["claude-opus-4-6",30608],["glm-5.3-flash",27588],["claude-opus-5",27229],["gemini-3.6-flash",25847],["gpt-5.5",23770],["kimi-k3",20941],["gemini-3.1-pro-preview",19052],["glm-5.3",18841],["gemini-3.7-flash",10912],["qwen3.8-max",5816]];
+const mx=d[0][1];
+document.getElementById('poolbars').innerHTML=d.map(([n,v])=>`<div class="bar${v<20000?' low':''}"><span>${n}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="v">${v.toLocaleString('tr-TR')}</span></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -166,3 +166,9 @@ On the tuned base our readers no longer hurt; NTL-11 is borderline positive. NTL
 - 2026-12-26 local/pair_specialists.py (CPU, nested): binary specialists for the most-confused pairs (char TF-IDF + 14B white-box + reader log-odds), applied only where the stack's top-2 is that pair, K and w chosen on inner folds.
   Top pairs every fold: gemini-3.7-flash/3.8-flash, glm-5.3/glm-5.3-flash, claude-fable-5/glm-5.3. Stack 0.6965 → 0.7021 (+0.006, CI [-0.001, +0.012]); 4 of 5 folds up.
   Borderline. The public 0.776 pipeline already runs paired/family ATLAS duels on the same pairs, so the gain on top of it is likely smaller.
+- 2026-12-26 Research (forum, 25–26 Dec): the 0.769–0.776 notebooks run 4 "Bi-Cluster" group readers (Phi-4, Qwen3-14B, Mistral-24B, Gemma-4-31B) with groups of 6 (ArtKoo: +0.008 offline, +0.001–0.002 LB). NTL-19 already has max_k 6 and all 4 readers.
+  Many runs finish COMPLETE without a score (timeouts; one report: 4 of 10 scored). Prompt-matched training data +0.02 for small models. New verified corpus: jamesweatherhead (12,209 passages, all 18 models).
+- local/bank_blend.py: the 4 readers' outputs on 6,486 unseen passages (aryanawasthiteykik/ntl-frozen-features; CSVs only, the dataset's scorer.py was not run).
+  Readers alone 0.748–0.760; the 0.776 notebook's reader blend 0.778. Grid-tuned weights: +0.005 / +0.001 on the two halves (noise).
+  A standardized LR stacker looked like +0.062, but the bank has only 12 of 18 classes. Fair 12-class comparison: +0.011, and a class-bias-only fit already gives +0.008.
+  So most of the gain is class-prior fitting to this bank's mix, which will not transfer to the 18-class hidden test. Reader-level stacking beyond priors ≈ +0.003 → not worth a submission.
